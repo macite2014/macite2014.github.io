@@ -369,17 +369,17 @@ thead th{background:var(--grad);color:#fff}
 @media(max-width:900px){.hb{grid-template-columns:minmax(0,1fr)}.dia{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.piano{height:120px}.piano em{display:none}.gans.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .g.blk mark{color:#111}
-.fbctl{display:grid;grid-template-columns:auto auto auto;gap:16px 26px;align-items:start}.fbctl .k{display:block;margin-bottom:8px}.fbroot{grid-column:1/-1}
+.fbctl{display:grid;grid-template-columns:auto auto auto auto;gap:16px 26px;align-items:start}.fbctl .k{display:block;margin-bottom:8px}.fbroot{grid-column:1/-1}
 .fbhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:24px 0 12px}.fbhead h3{font-size:22px;margin:0}
 .fblg{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--soft)}.fblg i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--c);color:#fff;font:800 10px var(--num);font-style:normal;margin-right:3px}
 .fbwrap{overflow-x:auto;border-radius:18px;background:#1b1410;padding:14px 10px 6px;-webkit-overflow-scrolling:touch}
-.fbwrap svg{display:block;min-width:860px;width:100%;height:auto}
+.fbwrap svg{display:block;width:100%;height:auto}.fbhint{text-align:center;font-size:13px;margin:8px 0 0}
 #fb .wood{fill:#3b2a1e}#fb .inl{fill:#e8dccb;opacity:.55}#fb .fret{stroke:#bfb6a8;stroke-width:2}#fb .nut{stroke:#f3ead9;stroke-width:6}
 #fb .str{stroke:#d9d4cc}#fb .sl{fill:#bfb6a8;font:700 12px var(--num)}#fb .fn{fill:#8a7f70;font:600 11px var(--num);text-anchor:middle}#fb .fn.on{fill:#f3ead9}
 #fb .fdot{cursor:pointer;outline:none}#fb .fdot circle{stroke:#fff;stroke-width:1.5;transition:transform .12s;transform-box:fill-box;transform-origin:center}#fb .fdot circle.open{stroke-dasharray:3 2}
 #fb .fdot text{fill:#fff;font:800 11px var(--num);text-anchor:middle;pointer-events:none}
 #fb .fdot:hover circle,#fb .fdot:focus circle{transform:scale(1.18)}#fb .fdot.ping circle{animation:ping .4s}@keyframes ping{40%{transform:scale(1.35)}}
-@media(max-width:900px){.fbctl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.fbctl{grid-template-columns:minmax(0,1fr);gap:12px}.fbctl .seg{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.fbctl .seg button{flex:none}.fbctl .k{margin-bottom:4px}}
 </style>
 </head>
 <body>
@@ -506,10 +506,12 @@ thead th{background:var(--grad);color:#fff}
       <div><span class="k">악기</span><div class="seg" id="fbInst"><button data-v="g">기타 6현</button><button data-v="b">베이스 4현</button></div></div>
       <div><span class="k">보기</span><div class="seg" id="fbMode"></div></div>
       <div><span class="k">표시</span><div class="seg" id="fbLab"><button data-v="n">음 이름</button><button data-v="d">도수</button></div></div>
+      <div><span class="k">프렛 범위</span><div class="seg" id="fbZone"></div></div>
       <div class="fbroot"><span class="k">루트</span><div class="seg roots" id="fbRoot"></div></div>
     </div>
     <div class="fbhead"><h3 id="fbTitle">C 메이저 스케일</h3><div class="row"><button class="pill" id="fbPlay"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"></path></svg> 스케일 듣기</button><span class="fblg"><i style="--c:#E11D48">R</i>루트 <i style="--c:#F59E0B">3</i>3음 <i style="--c:#2563EB">5</i>5음 <i style="--c:#059669">7</i>7음 <i style="--c:#64748B">·</i>그 밖</span></div></div>
     <div class="fbwrap" role="region" aria-label="지판 — 옆으로 밀어서 보기" tabindex="0"><svg id="fb" role="img"></svg></div>
+    <p class="muted fbhint" id="fbHint" hidden>← 지판을 옆으로 밀면 더 볼 수 있어요 →</p>
     <div class="grid c3" style="margin-top:22px">
       <div class="g"><span class="ci"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"></path></svg></span><h3>루트부터 찾기</h3><p class="muted">기타는 6번줄·5번줄, 베이스는 4번줄·3번줄에서 루트를 먼저 찾습니다. 12프렛은 개방현과 같은 음(한 옥타브 위).</p></div>
       <div class="g blk"><span class="ci"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M72,60A12,12,0,1,1,60,48,12,12,0,0,1,72,60Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,128,48Zm68,24a12,12,0,1,0-12-12A12,12,0,0,0,196,72ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,128,116Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,184a12,12,0,1,0,12,12A12,12,0,0,0,60,184Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,128,184Zm68,0a12,12,0,1,0,12,12A12,12,0,0,0,196,184Z"></path></svg></span><h3>옥타브 모양</h3><p class="muted">루트에서 <mark>두 줄 위, 두 프렛 오른쪽</mark>이 한 옥타브 위 같은 음. (기타 3·2번줄 사이만 한 칸 더)</p></div>
@@ -1108,22 +1110,25 @@ const F={i:'g',m:0,l:'n',r:0};const NF=15;
 $('#fbMode').innerHTML=FBM.map((m,i)=>`<button data-v="${i}">${m[1].replace(' 스케일','')}</button>`).join('');
 $('#fbRoot').innerHTML=ROOTS.map((n,i)=>`<button data-i="${i}">${pretty(n)}</button>`).join('');
 function fbNotes(){const r=parse(ROOTS[F.r]),m=FBM[F.m],map={};m[2].forEach((s,k)=>{const pc=(r.pc+s)%12;let n;if(m[3]){n=s===6?spell(r,4,6):spell(r,m[3][k],s)}else n=s===0?r.name:SHARP[pc];map[pc]={s,n}});return{r,map}}
-function drawFB(){const I=FBI[F.i],st=I.open.length,{r,map}=fbNotes();const X0=58,FW=56,Y0=26,SG=36,W=X0+NF*FW+16,H=Y0+(st-1)*SG+40;
-  let o=`<rect x="${X0}" y="${Y0-14}" width="${NF*FW}" height="${(st-1)*SG+28}" rx="6" class="wood"/>`;
-  [3,5,7,9,15].forEach(f=>{if(f<=NF)o+=`<circle cx="${X0+(f-.5)*FW}" cy="${Y0+(st-1)*SG/2}" r="7" class="inl"/>`});
-  o+=`<circle cx="${X0+11.5*FW}" cy="${Y0+(st-1)*SG/2-SG}" r="7" class="inl"/><circle cx="${X0+11.5*FW}" cy="${Y0+(st-1)*SG/2+SG}" r="7" class="inl"/>`;
-  for(let f=0;f<=NF;f++)o+=`<line x1="${X0+f*FW}" x2="${X0+f*FW}" y1="${Y0-14}" y2="${Y0+(st-1)*SG+14}" class="${f?'fret':'nut'}"/>`;
-  for(let f=1;f<=NF;f++)o+=`<text x="${X0+(f-.5)*FW}" y="${H-6}" class="fn${[3,5,7,9,12,15].includes(f)?' on':''}">${f}</text>`;
-  I.open.forEach((m0,si)=>{const y=Y0+si*SG;o+=`<line x1="${X0}" x2="${X0+NF*FW}" y1="${y}" y2="${y}" class="str" style="stroke-width:${1+si*(F.i==='b'?.8:.45)}"/><text x="10" y="${y+4}" class="sl">${I.lab[si]}</text>`;
-    for(let f=0;f<=NF;f++){const midi=m0+f,pc=midi%12,hit=map[pc];if(!hit)continue;const x=f?X0+(f-.5)*FW:X0-24;const t=F.l==='d'?DEG[hit.s]:pretty(hit.n);
-      o+=`<g class="fdot" data-m="${midi}" tabindex="0" role="button" aria-label="${I.lab[si]}번줄 ${f}프렛 ${hit.n} (${DEG[hit.s]})"><circle cx="${x}" cy="${y}" r="${hit.s===0?14:12}" style="fill:${DCOL(hit.s)}"${f?'':' class="open"'}/><text x="${x}" y="${y+4}">${t}</text></g>`}});
-  const svg=$('#fb');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('aria-label',`${I.name} 지판 0~${NF}프렛, ${pretty(r.name)} ${FBM[F.m][1]}`);svg.innerHTML=o;
+const FBZ=[['전체',0,15],['0–7프렛',0,7],['5–12프렛',5,12],['10–15프렛',10,15]];F.z=window.innerWidth<700?1:0;
+$('#fbZone').innerHTML=FBZ.map((z,i)=>`<button data-v="${i}">${z[0]}</button>`).join('');
+function drawFB(){const I=FBI[F.i],st=I.open.length,{r,map}=fbNotes();const [,a,b]=FBZ[F.z];const cells=[];for(let f=a===0?1:a;f<=b;f++)cells.push(f);
+  const n=cells.length,X0=a===0?58:34,FW=n>9?56:60,Y0=26,SG=36,W=X0+n*FW+16,H=Y0+(st-1)*SG+40,cx=f=>X0+(cells.indexOf(f)+.5)*FW,mid=Y0+(st-1)*SG/2;
+  let o=`<rect x="${X0}" y="${Y0-14}" width="${n*FW}" height="${(st-1)*SG+28}" rx="6" class="wood"/>`;
+  cells.forEach(f=>{if([3,5,7,9,15].includes(f))o+=`<circle cx="${cx(f)}" cy="${mid}" r="7" class="inl"/>`;if(f===12)o+=`<circle cx="${cx(f)}" cy="${mid-SG}" r="7" class="inl"/><circle cx="${cx(f)}" cy="${mid+SG}" r="7" class="inl"/>`});
+  for(let k=0;k<=n;k++)o+=`<line x1="${X0+k*FW}" x2="${X0+k*FW}" y1="${Y0-14}" y2="${Y0+(st-1)*SG+14}" class="${k===0&&a===0?'nut':'fret'}"/>`;
+  cells.forEach(f=>{o+=`<text x="${cx(f)}" y="${H-6}" class="fn${[3,5,7,9,12,15].includes(f)?' on':''}">${f}</text>`});
+  I.open.forEach((m0,si)=>{const y=Y0+si*SG;o+=`<line x1="${X0}" x2="${X0+n*FW}" y1="${y}" y2="${y}" class="str" style="stroke-width:${1+si*(F.i==='b'?.8:.45)}"/><text x="${a===0?10:4}" y="${y+4}" class="sl">${I.lab[si]}</text>`;
+    const fs=a===0?[0,...cells]:cells;fs.forEach(f=>{const midi=m0+f,pc=midi%12,hit=map[pc];if(!hit)return;const x=f===0?X0-24:cx(f);const t=F.l==='d'?DEG[hit.s]:pretty(hit.n);
+      o+=`<g class="fdot" data-m="${midi}" tabindex="0" role="button" aria-label="${I.lab[si]}번줄 ${f}프렛 ${hit.n} (${DEG[hit.s]})"><circle cx="${x}" cy="${y}" r="${hit.s===0?14:12}" style="fill:${DCOL(hit.s)}"${f?'':' class="open"'}/><text x="${x}" y="${y+4}">${t}</text></g>`})});
+  const svg=$('#fb');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.minWidth=Math.round(W*.62)+'px';svg.style.aspectRatio=W+'/'+H;svg.setAttribute('aria-label',`${I.name} 지판 ${a}~${b}프렛, ${pretty(r.name)} ${FBM[F.m][1]}`);svg.innerHTML=o;
   $('#fbTitle').textContent=`${I.name} · ${pretty(r.name)} ${FBM[F.m][1]}`;$('#fbPlay').disabled=F.m===8;
-  [['#fbInst','v',F.i],['#fbMode','v',String(F.m)],['#fbLab','v',F.l],['#fbRoot','i',String(F.r)]].forEach(([id,k,v])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[k]===v)))}
+  const wr=$('.fbwrap');wr.scrollLeft=0;requestAnimationFrame(()=>$('#fbHint').hidden=!(wr.scrollWidth>wr.clientWidth+4));
+  [['#fbInst','v',F.i],['#fbMode','v',String(F.m)],['#fbLab','v',F.l],['#fbRoot','i',String(F.r)],['#fbZone','v',String(F.z)]].forEach(([id,k,v])=>document.querySelectorAll(id+' button').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset[k]===v)))}
 const pluck=m=>{const a=actx();if(!a)return;tone(m+(F.i==='b'?12:0),a.currentTime+.01,F.i==='b'?1.4:1.1,.35);if(F.i==='b')tone(m,a.currentTime+.01,1.4,.3)};
 $('#fb').addEventListener('click',e=>{const g=e.target.closest('.fdot');if(!g)return;pluck(+g.dataset.m);g.classList.remove('ping');void g.getBBox();g.classList.add('ping')});
 $('#fb').addEventListener('keydown',e=>{const g=e.target.closest('.fdot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pluck(+g.dataset.m)}});
-[['#fbInst','i','v',x=>x],['#fbMode','m','v',x=>+x],['#fbLab','l','v',x=>x],['#fbRoot','r','i',x=>+x]].forEach(([id,k,d,f])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F[k]=f(b.dataset[d]);drawFB()}));
+[['#fbInst','i','v',x=>x],['#fbZone','z','v',x=>+x],['#fbMode','m','v',x=>+x],['#fbLab','l','v',x=>x],['#fbRoot','r','i',x=>+x]].forEach(([id,k,d,f])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F[k]=f(b.dataset[d]);drawFB()}));
 $('#fbPlay').addEventListener('click',()=>{const I=FBI[F.i],{r}=fbNotes(),low=Math.min(...I.open);let base=low+((r.pc-low%12+12)%12);const ss=[...FBM[F.m][2],12];const a=actx();if(!a)return;const t=a.currentTime+.03;
   ss.forEach((s,k)=>{tone(base+s+(F.i==='b'?12:0),t+k*.3,.6,.3)})});
 drawFB();
