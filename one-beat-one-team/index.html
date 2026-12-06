@@ -434,6 +434,33 @@ thead th{background:var(--grad);color:#fff}
 #h-ear .nqans button small{display:block;font-weight:500;font-size:11px;opacity:.75}
 #h-ear .nqq{font-size:22px}
 #eqCmp[hidden],#eqDirBox[hidden]{display:none}.eqtip{margin-top:18px}.eqtip h3{margin:0 0 6px}
+/* 튜너 */
+#h-tune{background:color-mix(in srgb,#059669 6%,var(--bg));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tnctl{display:flex;flex-wrap:wrap;gap:14px 28px;margin:6px 0 18px}.tnctl .k{display:block;margin-bottom:6px}
+.tnbox{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.tnbox{grid-template-columns:1fr}}
+.tnmain{background:var(--card);border-radius:22px;padding:24px;box-shadow:var(--shadow);text-align:center}
+.tnmic{min-height:48px;padding:0 24px;border-radius:99px;border:0;background:var(--grad);color:#fff;font:700 15px var(--sans);cursor:pointer}
+.tnmic.on{background:#E11D48}
+.tnnote{margin:18px 0 8px}.tnnote b{display:block;font:800 64px/1 var(--num);letter-spacing:-1px}.tnnote span{display:block;color:var(--soft);font-size:14px;margin-top:6px}
+.tnnote b.ok{color:#059669}
+.tnmeter{position:relative;height:64px;margin:10px 4px 6px;border-radius:14px;background:var(--g);overflow:hidden}
+.tnzone{position:absolute;left:45%;width:10%;top:0;bottom:0;background:color-mix(in srgb,#059669 28%,transparent)}
+.tnticks i{position:absolute;bottom:0;width:2px;background:var(--line);transform:translateX(-1px)}
+.tnticks i.c{background:var(--ink);height:100%!important}
+.tnticks em{position:absolute;bottom:2px;font:600 10px var(--num);color:var(--soft);transform:translateX(-50%);font-style:normal}
+.tnptr{position:absolute;top:6px;bottom:6px;left:50%;width:6px;margin-left:-3px;border-radius:3px;background:#94A3B8;transition:left .12s linear,background .2s;opacity:.35}
+.tnptr.live{opacity:1;background:#F59E0B}.tnptr.ok{background:#059669}
+.tnread{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+.tnmsg{font-weight:800}.tnmsg.ok{color:#059669}.tnmsg.lo,.tnmsg.hi{color:#D97706}
+.tnerr{margin-top:12px;font-size:13px;color:#B91C1C}
+.tnmode .k{display:block;margin-bottom:6px}
+.tnstr{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:14px}
+.tnstr button{min-height:70px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:700 22px var(--num);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tnstr button small{font:600 11px var(--sans);color:var(--soft)}
+.tnstr button.det{border-color:#F59E0B;box-shadow:0 0 0 3px color-mix(in srgb,#F59E0B 30%,transparent)}
+.tnstr button.det.ok{border-color:#059669;box-shadow:0 0 0 3px color-mix(in srgb,#059669 30%,transparent)}
+.tnstr button[aria-pressed=true]{background:var(--ink);color:var(--bg)}.tnstr button[aria-pressed=true] small{color:var(--bg)}
 </style>
 </head>
 <body>
@@ -485,7 +512,7 @@ thead th{background:var(--grad);color:#fff}
     <div><span class="lab"><i><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48h24v88H80Zm32,104a8,8,0,0,0,8-8V48h16v96a8,8,0,0,0,8,8h8v56H104V152Zm40-16V48h24v88ZM48,48H64v96a8,8,0,0,0,8,8H88v56H48ZM208,208H168V152h16a8,8,0,0,0,8-8V48h16V208Z"></path></svg></i>1회기 · 화성학 다시 보기</span>
       <h1 class="t">코드는 3도씩 쌓고,<br><span class="gx">느낌은 3음이 정한다</span></h1>
       <p class="muted">루트 위에 3음·5음·7음을 쌓으면 코드가 됩니다. 그중 <mark>3음 하나</mark>가 밝음(메이저)과 어두움(마이너)을 가릅니다. 직접 눌러 보고, 들어 보고, 게임으로 귀를 훈련하세요.</p>
-      <div class="row"><a class="pill" href="#h-build"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48h24v88H80Zm32,104a8,8,0,0,0,8-8V48h16v96a8,8,0,0,0,8,8h8v56H104V152Zm40-16V48h24v88ZM48,48H64v96a8,8,0,0,0,8,8H88v56H48ZM208,208H168V152h16a8,8,0,0,0,8-8V48h16V208Z"></path></svg> 코드 만들기</a><a class="pill ghost" href="#h-game"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"></path></svg> 귀 훈련 게임</a><a class="pill ghost" href="#h-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"></path></svg> 5도권</a><a class="pill ghost" href="#h-scale"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM152,144h48v24H112V144Zm8-16V104h40v24Zm40-88V88H152a8,8,0,0,0-8,8v32H104a8,8,0,0,0-8,8v32H56V40Zm0,176H56V184H200v32Z"></path></svg> 스케일표</a><a class="pill ghost" href="#h-fret"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M249.66,46.34l-40-40a8,8,0,0,0-11.31,11.32L200.69,20,140.52,80.16C117.73,68.3,92.21,69.29,76.75,84.74a42.27,42.27,0,0,0-9.39,14.37A8.24,8.24,0,0,1,59.81,104c-14.59.49-27.26,5.72-36.65,15.11C11.08,131.22,6,148.6,8.74,168.07,11.4,186.7,21.07,205.15,36,220s33.34,24.56,52,27.22A71.13,71.13,0,0,0,98.1,248c15.32,0,28.83-5.23,38.76-15.16,9.39-9.39,14.62-22.06,15.11-36.65a8.24,8.24,0,0,1,4.92-7.55,42.12,42.12,0,0,0,14.37-9.39c15.45-15.46,16.44-41,4.58-63.77L236,55.31l2.34,2.34a8,8,0,1,0,11.32-11.31ZM160,167.93a26.12,26.12,0,0,1-8.95,5.83,24.24,24.24,0,0,0-15,21.89c-.36,10.46-4,19.41-10.43,25.88-8.44,8.43-21,11.95-35.36,9.89C75,229.25,59.73,221.19,47.27,208.73S26.75,181,24.58,165.81c-2-14.37,1.46-26.92,9.89-35.36C40.94,124,49.89,120.37,60.35,120h0a24.22,24.22,0,0,0,21.89-15,26.12,26.12,0,0,1,5.83-9c5.49-5.49,13-8.13,21.38-8.13a49.38,49.38,0,0,1,19.13,4.19L108.5,112.19a32,32,0,1,0,35.31,35.31l20.08-20.08C170.41,142.71,169.47,158.41,160,167.93Zm-10.4-61.48a72.9,72.9,0,0,1,5.93,6.75l-15.42,15.42a32.22,32.22,0,0,0-12.68-12.68l15.42-15.43A73,73,0,0,1,149.55,106.45ZM112,128a16,16,0,0,1,16,16h0a16,16,0,1,1-16-16Zm48.85-32.85a86.94,86.94,0,0,0-6.68-6L176,67.31,188.69,80l-21.83,21.82A86.94,86.94,0,0,0,160.86,95.14ZM200,68.68,187.32,56,212,31.31,224.69,44ZM93.66,194.33a8,8,0,0,1-11.31,11.32l-32-32a8,8,0,0,1,11.32-11.31Z"></path></svg> 지판 음계</a><a class="pill" href="#h-ear">👂 청음 연습</a><a class="pill" href="#h-mode">🎧 스케일별로 들어보기</a><a class="pill ghost" href="#h-name">🎸 지판 음이름 암기표</a></div></div>
+      <div class="row"><a class="pill" href="#h-build"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48h24v88H80Zm32,104a8,8,0,0,0,8-8V48h16v96a8,8,0,0,0,8,8h8v56H104V152Zm40-16V48h24v88ZM48,48H64v96a8,8,0,0,0,8,8H88v56H48ZM208,208H168V152h16a8,8,0,0,0,8-8V48h16V208Z"></path></svg> 코드 만들기</a><a class="pill ghost" href="#h-game"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"></path></svg> 귀 훈련 게임</a><a class="pill ghost" href="#h-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"></path></svg> 5도권</a><a class="pill ghost" href="#h-scale"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM152,144h48v24H112V144Zm8-16V104h40v24Zm40-88V88H152a8,8,0,0,0-8,8v32H104a8,8,0,0,0-8,8v32H56V40Zm0,176H56V184H200v32Z"></path></svg> 스케일표</a><a class="pill ghost" href="#h-fret"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M249.66,46.34l-40-40a8,8,0,0,0-11.31,11.32L200.69,20,140.52,80.16C117.73,68.3,92.21,69.29,76.75,84.74a42.27,42.27,0,0,0-9.39,14.37A8.24,8.24,0,0,1,59.81,104c-14.59.49-27.26,5.72-36.65,15.11C11.08,131.22,6,148.6,8.74,168.07,11.4,186.7,21.07,205.15,36,220s33.34,24.56,52,27.22A71.13,71.13,0,0,0,98.1,248c15.32,0,28.83-5.23,38.76-15.16,9.39-9.39,14.62-22.06,15.11-36.65a8.24,8.24,0,0,1,4.92-7.55,42.12,42.12,0,0,0,14.37-9.39c15.45-15.46,16.44-41,4.58-63.77L236,55.31l2.34,2.34a8,8,0,1,0,11.32-11.31ZM160,167.93a26.12,26.12,0,0,1-8.95,5.83,24.24,24.24,0,0,0-15,21.89c-.36,10.46-4,19.41-10.43,25.88-8.44,8.43-21,11.95-35.36,9.89C75,229.25,59.73,221.19,47.27,208.73S26.75,181,24.58,165.81c-2-14.37,1.46-26.92,9.89-35.36C40.94,124,49.89,120.37,60.35,120h0a24.22,24.22,0,0,0,21.89-15,26.12,26.12,0,0,1,5.83-9c5.49-5.49,13-8.13,21.38-8.13a49.38,49.38,0,0,1,19.13,4.19L108.5,112.19a32,32,0,1,0,35.31,35.31l20.08-20.08C170.41,142.71,169.47,158.41,160,167.93Zm-10.4-61.48a72.9,72.9,0,0,1,5.93,6.75l-15.42,15.42a32.22,32.22,0,0,0-12.68-12.68l15.42-15.43A73,73,0,0,1,149.55,106.45ZM112,128a16,16,0,0,1,16,16h0a16,16,0,1,1-16-16Zm48.85-32.85a86.94,86.94,0,0,0-6.68-6L176,67.31,188.69,80l-21.83,21.82A86.94,86.94,0,0,0,160.86,95.14ZM200,68.68,187.32,56,212,31.31,224.69,44ZM93.66,194.33a8,8,0,0,1-11.31,11.32l-32-32a8,8,0,0,1,11.32-11.31Z"></path></svg> 지판 음계</a><a class="pill" href="#h-ear">👂 청음 연습</a><a class="pill" href="#h-mode">🎧 스케일별로 들어보기</a><a class="pill ghost" href="#h-name">🎸 지판 음이름 암기표</a><a class="pill" href="#h-tune">🎚️ 튜너</a></div></div>
     <div class="grid c2" style="gap:14px">
       <div class="float"><span class="big">R</span><h3>루트</h3><p class="muted" style="margin:0">코드의 이름. 기준이 되는 음</p></div>
       <div class="float"><span class="big">3</span><h3>3음</h3><p class="muted" style="margin:0">4반음 = 밝음, 3반음 = 어두움</p></div>
@@ -625,6 +652,34 @@ thead th{background:var(--grad);color:#fff}
       </div>
     </div>
     <div class="grid c3" style="margin-top:28px" id="nmTips"></div>
+  </div></section>
+  <section class="sec" id="h-tune"><div class="wrap">
+    <div class="head"><div><span class="lab">07 · 튜너</span><h2 class="t">합주 전 1분,<br><span class="gx">기타 · 베이스 튜닝</span></h2></div>
+      <p class="muted">합이 안 맞는 이유의 절반은 <mark>튜닝</mark>입니다. 마이크 켜기를 누르고 한 줄씩 쳐 보세요. 바늘이 가운데 초록 칸에 들어오면 맞은 것. 마이크가 안 되면 줄 버튼을 눌러 기준음을 듣고 귀로 맞추세요.</p></div>
+    <div class="tnctl">
+      <div><span class="k">악기</span><div class="seg" id="tnInst"><button data-v="g">기타 6현</button><button data-v="b">베이스 4현</button><button data-v="b5">베이스 5현</button></div></div>
+      <div><span class="k">튜닝</span><div class="seg" id="tnTun"><button data-v="std">표준</button><button data-v="half">반음 다운</button><button data-v="dropd">드롭 D</button></div></div>
+      <div><span class="k">기준 A</span><div class="seg" id="tnA4"><button data-v="438">438</button><button data-v="440">440</button><button data-v="442">442</button></div></div>
+    </div>
+    <div class="tnbox">
+      <div class="tnmain">
+        <button class="tnmic" id="tnMic">🎙️ 마이크 켜기</button>
+        <div class="tnnote"><b id="tnNote">—</b><span id="tnStr">줄을 하나 쳐 보세요</span></div>
+        <div class="tnmeter" aria-hidden="true"><div class="tnzone"></div><div class="tnticks" id="tnTicks"></div><div class="tnptr" id="tnPtr"></div></div>
+        <div class="tnread"><span id="tnMsg" class="tnmsg">대기 중</span><span id="tnHz" class="muted">— Hz · — cent</span></div>
+        <p class="muted tnerr" id="tnErr" hidden></p>
+      </div>
+      <div>
+        <div class="tnmode"><span class="k">맞출 줄</span><div class="seg" id="tnLock"><button data-v="auto">자동 인식</button><button data-v="lock">누른 줄 고정</button></div></div>
+        <div class="tnstr" id="tnStrs"></div>
+        <p class="muted" style="font-size:13px;margin-top:10px">줄 버튼 = 기준음 듣기. "누른 줄 고정"이면 그 줄 기준으로만 바늘이 움직입니다.</p>
+      </div>
+    </div>
+    <div class="grid c3" style="margin-top:22px">
+      <div class="g"><h3>낮은 쪽에서 올려 맞추기</h3><p class="muted">음이 높으면 일단 살짝 내린 뒤 <mark>아래에서 위로</mark> 올려 맞추세요. 줄이 덜 풀려서 튜닝이 오래 갑니다.</p></div>
+      <div class="g blk"><h3>모두 같은 기준으로</h3><p class="muted">밴드 전원이 <b>같은 A(보통 440)</b>로 맞춰야 합니다. 건반이 있으면 건반 기준에 맞추세요. 기타·베이스끼리 각자 튜너를 써도 기준 A는 통일.</p></div>
+      <div class="g"><h3>칠 때처럼 치고 보기</h3><p class="muted">세게 치면 음이 순간 높게 뜹니다. 평소 세기로 치고 <b>소리가 안정된 뒤</b> 바늘을 보세요. 줄 하나씩, 다른 줄은 손으로 막고.</p></div>
+    </div>
   </div></section>
 </div>
 
@@ -1239,6 +1294,59 @@ $('#fb').addEventListener('keydown',e=>{const g=e.target.closest('.fdot');if(g&&
 $('#fbPlay').addEventListener('click',()=>{const I=FBI[F.i],{r}=fbNotes(),low=Math.min(...I.open);let base=low+((r.pc-low%12+12)%12);const ss=[...FBM[F.m][2],12];const a=actx();if(!a)return;const t=a.currentTime+.03;
   ss.forEach((s,k)=>{tone(base+s+(F.i==='b'?12:0),t+k*.3,.6,.3)})});
 drawFB();
+/* 튜너 */
+(function(){
+function tnPitch(buf,sr){const N=buf.length;let rms=0;for(let i=0;i<N;i++)rms+=buf[i]*buf[i];rms=Math.sqrt(rms/N);if(rms<0.008)return null;
+  const minT=Math.floor(sr/1200),maxT=Math.min(Math.floor(sr/35),Math.floor(N/2)),W=N-maxT;const d=new Float32Array(maxT+1);
+  for(let t=minT;t<=maxT;t++){let s=0;for(let i=0;i<W;i++){const x=buf[i]-buf[i+t];s+=x*x}d[t]=s}
+  // cumulative mean normalized (from minT)
+  const c=new Float32Array(maxT+1);let run=0;for(let t=1;t<=maxT;t++){if(t<minT){c[t]=1;continue}run+=d[t];c[t]=run?d[t]*(t-minT+1)/run:1}
+  let tau=-1;for(let t=minT+1;t<maxT;t++){if(c[t]<0.15){while(t+1<maxT&&c[t+1]<c[t])t++;tau=t;break}}
+  if(tau<0){let m=1e9;for(let t=minT+1;t<maxT;t++)if(c[t]<m){m=c[t];tau=t}if(m>0.35)return null}
+  const a=c[tau-1],b=c[tau],e=c[tau+1],den=a+e-2*b;const p=den?tau+(a-e)/(2*den):tau;return sr/p}
+const NN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],NF=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+const BASE={g:[40,45,50,55,59,64],b:[28,33,38,43],b5:[23,28,33,38,43]};
+const T={i:'g',tun:'std',a4:440,lock:'auto',sel:-1,on:false};
+const strs=()=>{let s=BASE[T.i].slice();if(T.tun==='half')s=s.map(m=>m-1);if(T.tun==='dropd')s[0]=T.i==='g'?38:T.i==='b'?26:s[0];if(T.tun==='dropd'&&T.i==='b5')s[1]=26;return s};
+const nm=m=>{const pc=((m%12)+12)%12;return T.tun==='half'?NF[pc]:NN[pc]};const oct=m=>Math.floor(m/12)-1;
+const fq=m=>T.a4*Math.pow(2,(m-69)/12);
+function drawStr(){const s=strs(),n=s.length;$('#tnStrs').innerHTML=s.map((m,k)=>`<button data-k="${k}" aria-pressed="${T.lock==='lock'&&T.sel===k}"><small>${n-k}번줄</small>${nm(m)}<small>${nm(m)}${oct(m)} · ${fq(m).toFixed(1)}Hz</small></button>`).join('');
+  [['#tnInst',T.i],['#tnTun',T.tun],['#tnA4',String(T.a4)],['#tnLock',T.lock]].forEach(([id,v])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)))}
+$('#tnTicks').innerHTML=[-50,-40,-30,-20,-10,0,10,20,30,40,50].map(c=>{const x=50+c;return `<i class="${c===0?'c':''}" style="left:${x}%;height:${c%50===0?60:c%10===0?30:20}%"></i>${c%25===0||c===0?'':''}${[-50,-25,0,25,50].includes(c)?'':''}`}).join('')+[-50,-25,25,50].map(c=>`<em style="left:${50+c*0.96}%">${c>0?'+':''}${c}</em>`).join('');
+let ctx=null,src=null,an=null,stream=null,timer=null,hist=[],lastSeen=0;
+function show(f){const ptr=$('#tnPtr'),note=$('#tnNote'),msg=$('#tnMsg');
+  if(!f){if(Date.now()-lastSeen>900){ptr.className='tnptr';ptr.style.left='50%';msg.textContent=T.on?'듣는 중…':'대기 중';msg.className='tnmsg';document.querySelectorAll('#tnStrs button').forEach(b=>b.classList.remove('det','ok'))}return}
+  lastSeen=Date.now();const midi=69+12*Math.log2(f/T.a4),s=strs();let k;
+  if(T.lock==='lock'&&T.sel>=0)k=T.sel;else{k=0;s.forEach((m,i)=>{if(Math.abs(midi-m)<Math.abs(midi-s[k]))k=i})}
+  let tgt=s[k],far=Math.abs(midi-tgt)>1.5&&T.lock!=='lock',ov=0;
+  if(far){let bk=-1,bd=9;s.forEach((m,i)=>{const d=midi-m,f=d-12*Math.round(d/12);if(Math.abs(f)<Math.abs(bd)){bd=f;bk=i}});if(Math.abs(bd)<=1.5){k=bk;tgt=s[k];far=false;ov=Math.round((midi-tgt-bd)/12)}else tgt=Math.round(midi)}
+  const c=(midi-tgt-ov*12)*100,cc=Math.max(-50,Math.min(50,c)),ok=Math.abs(c)<=5;
+  ptr.style.left=(50+cc*0.96)+'%';ptr.className='tnptr live'+(ok?' ok':'');
+  note.textContent=nm(tgt);note.className=ok?'ok':'';$('#tnStr').textContent=far?`${nm(tgt)}${oct(tgt)} · 줄 음과 멀어요 (반음 단위로 확인)`:`${s.length-k}번줄 ${nm(tgt)}${oct(tgt)} 맞추는 중${ov?' (배음으로 인식 · 정상)':''}`;
+  msg.textContent=ok?'✓ 정확해요':Math.abs(c)>=50?(c<0?'많이 낮아요 ↑ 조이기':'많이 높아요 ↓ 풀기'):(c<0?'♭ 낮아요 ↑ 조이기':'♯ 높아요 ↓ 풀기');msg.className='tnmsg '+(ok?'ok':c<0?'lo':'hi');
+  $('#tnHz').textContent=`${f.toFixed(1)} Hz · ${c>0?'+':''}${c.toFixed(0)} cent`;
+  document.querySelectorAll('#tnStrs button').forEach((b,i)=>{b.classList.toggle('det',!far&&i===k);b.classList.toggle('ok',!far&&i===k&&ok)})}
+function tick(){if(!an)return;const buf=new Float32Array(an.fftSize);an.getFloatTimeDomainData(buf);const f=tnPitch(buf,ctx.sampleRate);
+  if(f&&f>25&&f<1300){hist.push(f);if(hist.length>5)hist.shift();const m=hist.slice().sort((a,b)=>a-b)[Math.floor(hist.length/2)];
+    if(Math.abs(1200*Math.log2(f/m))>60)hist=[f];show(hist.length>=2?m:null)}else{hist=[];show(null)}}
+async function start(){$('#tnErr').hidden=true;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){err('이 화면에서는 마이크를 쓸 수 없어요. 카카오톡 등 앱 안 브라우저라면 "다른 브라우저로 열기"로 크롬·사파리에서 열어 주세요. 기준음 버튼은 그대로 쓸 수 있어요.');return}
+  try{ctx=actx();if(!ctx)throw new Error('audio');if(ctx.state==='suspended')await ctx.resume();
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    src=ctx.createMediaStreamSource(stream);an=ctx.createAnalyser();an.fftSize=4096;src.connect(an);
+    T.on=true;hist=[];timer=setInterval(tick,60);$('#tnMic').textContent='⏹ 마이크 끄기';$('#tnMic').classList.add('on');$('#tnMsg').textContent='듣는 중…'}
+  catch(e){err(e&&e.name==='NotAllowedError'?'마이크 권한이 거부됐어요. 주소창 왼쪽 자물쇠 → 마이크 허용 후 다시 눌러 주세요.':'마이크를 켜지 못했어요. 다른 앱이 마이크를 쓰고 있는지 확인해 주세요.');stop()}}
+function stop(){clearInterval(timer);timer=null;try{src&&src.disconnect()}catch(e){}if(stream)stream.getTracks().forEach(t=>t.stop());stream=src=an=null;T.on=false;hist=[];lastSeen=0;show(null);$('#tnMic').textContent='🎙️ 마이크 켜기';$('#tnMic').classList.remove('on');$('#tnNote').textContent='—';$('#tnNote').className='';$('#tnStr').textContent='줄을 하나 쳐 보세요';$('#tnHz').textContent='— Hz · — cent'}
+function err(t){const e=$('#tnErr');e.textContent=t;e.hidden=false}
+$('#tnMic').addEventListener('click',()=>T.on?stop():start());
+$('#tnStrs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=+b.dataset.k,m=strs()[k];T.sel=k;drawStr();
+  const a=actx();if(!a)return;const t=a.currentTime+.02,base=69+12*Math.log2(fq(m)/440);// A4 보정 반영
+  tone(base,t,2.6,.3);if(T.i!=='g')tone(base+12,t,2.6,.22);});
+[['#tnInst','i',x=>x],['#tnTun','tun',x=>x],['#tnA4','a4',x=>+x],['#tnLock','lock',x=>x]].forEach(([id,k,f])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;T[k]=f(b.dataset.v);if(k!=='lock'&&k!=='a4')T.sel=-1;if(k==='lock'&&T.sel<0)T.sel=0;drawStr()}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&T.on)stop()});
+window.addEventListener('hashchange',()=>{if(T.on&&!/^#(harmony|h-)/.test(location.hash))stop()});
+drawStr();
+})();
 /* 청음 연습 */
 (function(){
 const IV=[[1,'단2도','m2','반음 1칸','죠스 테마의 "빠-밤". 가장 부딪히는 소리'],[2,'장2도','M2','반음 2칸','생일 축하 노래 첫 두 음절("생일")'],[3,'단3도','m3','반음 3칸','학교종 "솔솔라라 솔솔<b>미</b>"의 솔→미(내려감). 마이너 느낌의 핵심'],[4,'장3도','M3','반음 4칸','"When the Saints Go Marching In" 첫 두 음. 메이저 느낌의 핵심'],[5,'완전4도','P4','반음 5칸','바그너 결혼행진곡 첫 두 음("빰-빠밤")'],[6,'증4도','TT','반음 6칸','심슨 가족 테마 시작. 불안하게 떠 있는 소리'],[7,'완전5도','P5','반음 7칸','반짝반짝 작은 별 "반짝"의 도→솔. 파워코드 소리'],[8,'단6도','m6','반음 8칸','5도보다 한 칸 넓고 살짝 슬픈 소리. 내려감으로 들으면 장3도 거꾸로'],[9,'장6도','M6','반음 9칸','"My Bonnie" 첫 두 음. NBC 방송 차임'],[10,'단7도','m7','반음 10칸','스타트렉(원작) 테마 시작. 7코드의 맛'],[11,'장7도','M7','반음 11칸','옥타브에서 반음 모자란, 찌르는 듯한 소리'],[12,'옥타브','P8','반음 12칸','"Somewhere Over the Rainbow" 첫 두 음. 같은 이름의 음']];
