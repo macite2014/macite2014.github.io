@@ -1541,7 +1541,7 @@ function nqNew(){const I=NI[S.i];let si,f,pc,g=0;do{si=Math.floor(Math.random()*
   const opts=Q.lv===1?NAT:[0,1,2,3,4,5,6,7,8,9,10,11];$('#nqAns').innerHTML=opts.map(p=>`<button data-p="${p}">${isN(p)?NS[p]:NS[p]+'<br><small>'+NFL[p]+'</small>'}</button>`).join('');nqUI()}
 $('#nqAns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!Q.cur||Q.done)return;Q.done=true;const ok=+b.dataset.p===Q.cur.pc;Q.n++;
   if(ok){Q.sc++;Q.st++;if(Q.st>Q.best){Q.best=Q.st;try{localStorage.setItem('nqBest',Q.best)}catch(e){}}b.classList.add('ok');$('#nqFb').textContent='정답! '+(isN(Q.cur.pc)?NS[Q.cur.pc]:NS[Q.cur.pc]+' / '+NFL[Q.cur.pc])}
-  else{Q.st=0;b.classList.add('no');const r=$('#nqAns').querySelector(`[data-p="${Q.cur.pc}"]`);r&&r.classList.add('ok');$('#nqFb').textContent=`아쉬워요. 정답은 ${isN(Q.cur.pc)?NS[Q.cur.pc]:NS[Q.cur.pc]+' / '+NFL[Q.cur.pc]} — 개방 ${NI[S.i].ol[Q.cur.si]}에서 ${Q.cur.f}칸 올라간 자리`}
+  else{Q.st=0;b.classList.add('no');const r=$('#nqAns').querySelector(`[data-p="${Q.cur.pc}"]`);r&&r.classList.add('ok');$('#nqFb').textContent=`아쉬워요. 정답은 ${isN(Q.cur.pc)?NS[Q.cur.pc]:NS[Q.cur.pc]+' / '+NFL[Q.cur.pc]} — ${Q.cur.f?`개방 ${NI[S.i].ol[Q.cur.si]}에서 ${Q.cur.f}칸 올라간 자리`:'개방현 그대로의 음'}`}
   nPluck(Q.cur.m);nqUI();setTimeout(nqNew,ok?900:2200)});
 $('#nqNew').addEventListener('click',nqNew);$('#nqReset').addEventListener('click',()=>{Q.sc=Q.n=Q.st=0;nqUI()});
 $('#nqLevel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q.lv=+b.dataset.v;nqNew()});
