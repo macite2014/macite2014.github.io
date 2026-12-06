@@ -2,8 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta property="og:title" content="ONE BEAT, ONE TEAM! — 청소년 밴드·치어 댄스 코칭"><meta property="og:description" content="밴드의 합 · 무대 퍼포먼스 · 치어 댄스 · 화성학 강의안과 메트로놈"><meta name="description" content="청소년 밴드·치어 댄스 코칭 강의안 — 화성학, 밴드의 합, 무대 퍼포먼스, 치어 댄스">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="ONE BEAT, ONE TEAM! — 청소년 밴드·치어 댄스 코칭"><meta property="og:description" content="밴드의 합 · 무대 퍼포먼스 · 치어 댄스 · 화성학 강의안과 메트로놈"><meta name="description" content="청소년 밴드·치어 댄스 코칭 강의안 — 화성학, 밴드의 합, 무대 퍼포먼스, 치어 댄스"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ONE BEAT, ONE TEAM! 강의안</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 <style>
@@ -380,6 +379,61 @@ thead th{background:var(--grad);color:#fff}
 #fb .fdot text{fill:#fff;font:800 11px var(--num);text-anchor:middle;pointer-events:none}
 #fb .fdot:hover circle,#fb .fdot:focus circle{transform:scale(1.18)}#fb .fdot.ping circle{animation:ping .4s}@keyframes ping{40%{transform:scale(1.35)}}
 @media(max-width:900px){.fbctl{grid-template-columns:minmax(0,1fr);gap:12px}.fbctl .seg{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.fbctl .seg button{flex:none}.fbctl .k{margin-bottom:4px}}
+/* 지판 음이름 암기표 */
+.nmctl{display:flex;flex-wrap:wrap;gap:14px 28px;margin:6px 0 18px}
+.nmctl .k{display:block;margin-bottom:6px}
+.nmwrap{border-radius:18px}
+.nmt{width:100%;min-width:760px;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+.nmt th,.nmt td{text-align:center;padding:0;border:0}
+.nmt thead th{background:transparent;color:var(--soft);font:700 12px var(--sans);padding:4px 0}
+.nmt thead th.on{color:var(--ink)}
+.nmt thead th.on::after{content:'●';display:block;font-size:8px;line-height:1;color:var(--n1)}
+.nmt thead th.o12::after{content:'●●'}
+.nmt th.sn{width:74px;text-align:left;padding-left:6px;font:700 13px var(--sans);color:var(--ink);background:transparent}
+.nmt th.sn small{display:block;font-weight:500;color:var(--soft);font-size:11px}
+.nmt td button{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 14px/1.1 var(--sans);cursor:pointer;padding:2px}
+.nmt td button.nat{background:var(--g);border-color:color-mix(in srgb,var(--ink) 25%,var(--line))}
+.nmt td button.acc{color:var(--soft);font-weight:600;font-size:12px}
+.nmt td button.c{background:color-mix(in srgb,#E11D48 14%,var(--bg));border-color:#E11D48}
+.nmt td.f0 button{border-style:dashed}
+.nmt td.f12 button{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--ac) 50%,transparent)}
+.nmt td button.off{visibility:hidden}
+.nmt.hide td button:not(.show){color:transparent;background:var(--bg);border-color:var(--line);font-size:14px}
+.nmt.hide td button:not(.show)::after{content:'?';color:var(--soft);font-weight:500}
+.nmt.hide td button:not(.show) span{display:none}
+.nmt td button.ping{animation:nmp .5s}
+@keyframes nmp{0%{transform:scale(1.15)}100%{transform:scale(1)}}
+.nmnote{font-size:13px;margin-top:10px}
+.nqq{font:800 28px/1.3 var(--sans);margin:16px 0}
+.nqans{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.nqans button{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px var(--sans);cursor:pointer}
+.nqans button.ok{background:#059669;color:#fff;border-color:#059669}
+.nqans button.no{background:#E11D48;color:#fff;border-color:#E11D48}
+@media print{.nmctl,.nmq,#nmTips{display:none}.nmt{min-width:0}}
+/* 스케일별로 들어보기 */
+#mdList{margin:6px 0 16px}
+#mdList button small{display:block;font-weight:500;font-size:10px;opacity:.75}
+#mdList button{min-height:48px;line-height:1.15}
+#mdList .sep{flex-basis:100%;height:0}
+.mdcard{padding:26px}
+.mdtop{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.mdtop h3{font-size:24px;margin:0}.mdtop h3 small{font-size:14px;font-weight:600;color:var(--soft);margin-left:8px}
+.mdfeel{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.mdfeel span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.mdcard .scn span.ch{background:color-mix(in srgb,var(--n1) 18%,var(--bg));box-shadow:inset 0 0 0 2px var(--n1)}
+.mdcard .scn span.on{transform:translateY(-4px);background:var(--ink);color:var(--bg);transition:transform .1s}
+.mdcard .scn span.on small{color:var(--bg)}
+.mddesc{margin:14px 0 6px;font-size:15px;line-height:1.7}
+.mdbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.mdbtns .pill[aria-pressed=true]{background:var(--grad);color:#fff;border-color:transparent}
+#h-mode{background:color-mix(in srgb,var(--ac) 6%,var(--bg));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+/* 청음 연습 */
+#h-ear{background:color-mix(in srgb,#0E7490 6%,var(--bg));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#h-ear .nqans{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+#h-ear .nqans button{font-size:14px;line-height:1.2;padding:6px 4px}
+#h-ear .nqans button small{display:block;font-weight:500;font-size:11px;opacity:.75}
+#h-ear .nqq{font-size:22px}
+#eqCmp[hidden],#eqDirBox[hidden]{display:none}.eqtip{margin-top:18px}.eqtip h3{margin:0 0 6px}
 </style>
 </head>
 <body>
@@ -431,7 +485,7 @@ thead th{background:var(--grad);color:#fff}
     <div><span class="lab"><i><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48h24v88H80Zm32,104a8,8,0,0,0,8-8V48h16v96a8,8,0,0,0,8,8h8v56H104V152Zm40-16V48h24v88ZM48,48H64v96a8,8,0,0,0,8,8H88v56H48ZM208,208H168V152h16a8,8,0,0,0,8-8V48h16V208Z"></path></svg></i>1회기 · 화성학 다시 보기</span>
       <h1 class="t">코드는 3도씩 쌓고,<br><span class="gx">느낌은 3음이 정한다</span></h1>
       <p class="muted">루트 위에 3음·5음·7음을 쌓으면 코드가 됩니다. 그중 <mark>3음 하나</mark>가 밝음(메이저)과 어두움(마이너)을 가릅니다. 직접 눌러 보고, 들어 보고, 게임으로 귀를 훈련하세요.</p>
-      <div class="row"><a class="pill" href="#h-build"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48h24v88H80Zm32,104a8,8,0,0,0,8-8V48h16v96a8,8,0,0,0,8,8h8v56H104V152Zm40-16V48h24v88ZM48,48H64v96a8,8,0,0,0,8,8H88v56H48ZM208,208H168V152h16a8,8,0,0,0,8-8V48h16V208Z"></path></svg> 코드 만들기</a><a class="pill ghost" href="#h-game"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"></path></svg> 귀 훈련 게임</a><a class="pill ghost" href="#h-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"></path></svg> 5도권</a><a class="pill ghost" href="#h-scale"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM152,144h48v24H112V144Zm8-16V104h40v24Zm40-88V88H152a8,8,0,0,0-8,8v32H104a8,8,0,0,0-8,8v32H56V40Zm0,176H56V184H200v32Z"></path></svg> 스케일표</a><a class="pill ghost" href="#h-fret"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M249.66,46.34l-40-40a8,8,0,0,0-11.31,11.32L200.69,20,140.52,80.16C117.73,68.3,92.21,69.29,76.75,84.74a42.27,42.27,0,0,0-9.39,14.37A8.24,8.24,0,0,1,59.81,104c-14.59.49-27.26,5.72-36.65,15.11C11.08,131.22,6,148.6,8.74,168.07,11.4,186.7,21.07,205.15,36,220s33.34,24.56,52,27.22A71.13,71.13,0,0,0,98.1,248c15.32,0,28.83-5.23,38.76-15.16,9.39-9.39,14.62-22.06,15.11-36.65a8.24,8.24,0,0,1,4.92-7.55,42.12,42.12,0,0,0,14.37-9.39c15.45-15.46,16.44-41,4.58-63.77L236,55.31l2.34,2.34a8,8,0,1,0,11.32-11.31ZM160,167.93a26.12,26.12,0,0,1-8.95,5.83,24.24,24.24,0,0,0-15,21.89c-.36,10.46-4,19.41-10.43,25.88-8.44,8.43-21,11.95-35.36,9.89C75,229.25,59.73,221.19,47.27,208.73S26.75,181,24.58,165.81c-2-14.37,1.46-26.92,9.89-35.36C40.94,124,49.89,120.37,60.35,120h0a24.22,24.22,0,0,0,21.89-15,26.12,26.12,0,0,1,5.83-9c5.49-5.49,13-8.13,21.38-8.13a49.38,49.38,0,0,1,19.13,4.19L108.5,112.19a32,32,0,1,0,35.31,35.31l20.08-20.08C170.41,142.71,169.47,158.41,160,167.93Zm-10.4-61.48a72.9,72.9,0,0,1,5.93,6.75l-15.42,15.42a32.22,32.22,0,0,0-12.68-12.68l15.42-15.43A73,73,0,0,1,149.55,106.45ZM112,128a16,16,0,0,1,16,16h0a16,16,0,1,1-16-16Zm48.85-32.85a86.94,86.94,0,0,0-6.68-6L176,67.31,188.69,80l-21.83,21.82A86.94,86.94,0,0,0,160.86,95.14ZM200,68.68,187.32,56,212,31.31,224.69,44ZM93.66,194.33a8,8,0,0,1-11.31,11.32l-32-32a8,8,0,0,1,11.32-11.31Z"></path></svg> 지판 음계</a></div></div>
+      <div class="row"><a class="pill" href="#h-build"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM80,48h24v88H80Zm32,104a8,8,0,0,0,8-8V48h16v96a8,8,0,0,0,8,8h8v56H104V152Zm40-16V48h24v88ZM48,48H64v96a8,8,0,0,0,8,8H88v56H48ZM208,208H168V152h16a8,8,0,0,0,8-8V48h16V208Z"></path></svg> 코드 만들기</a><a class="pill ghost" href="#h-game"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M216,104a8,8,0,0,1-16,0,72,72,0,0,0-144,0c0,26.7,8.53,34.92,17.57,43.64C82.21,156,92,165.41,92,188a36,36,0,0,0,36,36c10.24,0,18.45-4.16,25.83-13.09a8,8,0,1,1,12.34,10.18C155.81,233.64,143,240,128,240a52.06,52.06,0,0,1-52-52c0-15.79-5.68-21.27-13.54-28.84C52.46,149.5,40,137.5,40,104a88,88,0,0,1,176,0Zm-38.13,57.08A8,8,0,0,0,166.93,164,8,8,0,0,1,152,160c0-9.33,4.82-15.76,10.4-23.2,6.37-8.5,13.6-18.13,13.6-32.8a48,48,0,0,0-96,0,8,8,0,0,0,16,0,32,32,0,0,1,64,0c0,9.33-4.82,15.76-10.4,23.2-6.37,8.5-13.6,18.13-13.6,32.8a24,24,0,0,0,44.78,12A8,8,0,0,0,177.87,161.08Z"></path></svg> 귀 훈련 게임</a><a class="pill ghost" href="#h-circle"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"></path></svg> 5도권</a><a class="pill ghost" href="#h-scale"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M200,24H56A16,16,0,0,0,40,40V216a16,16,0,0,0,16,16H200a16,16,0,0,0,16-16V40A16,16,0,0,0,200,24ZM152,144h48v24H112V144Zm8-16V104h40v24Zm40-88V88H152a8,8,0,0,0-8,8v32H104a8,8,0,0,0-8,8v32H56V40Zm0,176H56V184H200v32Z"></path></svg> 스케일표</a><a class="pill ghost" href="#h-fret"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M249.66,46.34l-40-40a8,8,0,0,0-11.31,11.32L200.69,20,140.52,80.16C117.73,68.3,92.21,69.29,76.75,84.74a42.27,42.27,0,0,0-9.39,14.37A8.24,8.24,0,0,1,59.81,104c-14.59.49-27.26,5.72-36.65,15.11C11.08,131.22,6,148.6,8.74,168.07,11.4,186.7,21.07,205.15,36,220s33.34,24.56,52,27.22A71.13,71.13,0,0,0,98.1,248c15.32,0,28.83-5.23,38.76-15.16,9.39-9.39,14.62-22.06,15.11-36.65a8.24,8.24,0,0,1,4.92-7.55,42.12,42.12,0,0,0,14.37-9.39c15.45-15.46,16.44-41,4.58-63.77L236,55.31l2.34,2.34a8,8,0,1,0,11.32-11.31ZM160,167.93a26.12,26.12,0,0,1-8.95,5.83,24.24,24.24,0,0,0-15,21.89c-.36,10.46-4,19.41-10.43,25.88-8.44,8.43-21,11.95-35.36,9.89C75,229.25,59.73,221.19,47.27,208.73S26.75,181,24.58,165.81c-2-14.37,1.46-26.92,9.89-35.36C40.94,124,49.89,120.37,60.35,120h0a24.22,24.22,0,0,0,21.89-15,26.12,26.12,0,0,1,5.83-9c5.49-5.49,13-8.13,21.38-8.13a49.38,49.38,0,0,1,19.13,4.19L108.5,112.19a32,32,0,1,0,35.31,35.31l20.08-20.08C170.41,142.71,169.47,158.41,160,167.93Zm-10.4-61.48a72.9,72.9,0,0,1,5.93,6.75l-15.42,15.42a32.22,32.22,0,0,0-12.68-12.68l15.42-15.43A73,73,0,0,1,149.55,106.45ZM112,128a16,16,0,0,1,16,16h0a16,16,0,1,1-16-16Zm48.85-32.85a86.94,86.94,0,0,0-6.68-6L176,67.31,188.69,80l-21.83,21.82A86.94,86.94,0,0,0,160.86,95.14ZM200,68.68,187.32,56,212,31.31,224.69,44ZM93.66,194.33a8,8,0,0,1-11.31,11.32l-32-32a8,8,0,0,1,11.32-11.31Z"></path></svg> 지판 음계</a><a class="pill" href="#h-ear">👂 청음 연습</a><a class="pill" href="#h-mode">🎧 스케일별로 들어보기</a><a class="pill ghost" href="#h-name">🎸 지판 음이름 암기표</a></div></div>
     <div class="grid c2" style="gap:14px">
       <div class="float"><span class="big">R</span><h3>루트</h3><p class="muted" style="margin:0">코드의 이름. 기준이 되는 음</p></div>
       <div class="float"><span class="big">3</span><h3>3음</h3><p class="muted" style="margin:0">4반음 = 밝음, 3반음 = 어두움</p></div>
@@ -485,6 +539,27 @@ thead th{background:var(--grad);color:#fff}
     </div>
   </div></section>
 
+  <section class="sec" id="h-ear"><div class="wrap">
+    <div class="head"><div><span class="lab">02+ · 청음 연습</span><h2 class="t">듣고 맞히기<br><span class="gx">음정 · 코드 · 스케일</span></h2></div>
+      <p class="muted">합주에서 "지금 틀린 거 누구야?"를 알아채는 귀는 연습으로 만들어집니다. <mark>레벨 1부터</mark>, 하루 10문제씩. 틀리면 정답과 내가 고른 소리를 번갈아 들어 보세요.</p></div>
+    <div class="split eqw">
+      <div>
+        <span class="k">종류</span><div class="seg" id="eqType"><button data-v="iv">음정</button><button data-v="ch">코드</button><button data-v="sc">스케일 · 모드</button></div>
+        <span class="k" style="margin-top:14px;display:block">레벨</span><div class="seg" id="eqLv"><button data-v="1">레벨 1</button><button data-v="2">레벨 2</button><button data-v="3">레벨 3</button></div>
+        <div id="eqDirBox"><span class="k" style="margin-top:14px;display:block">들려주는 방식</span><div class="seg" id="eqDir"><button data-v="up">올라감</button><button data-v="down">내려감</button><button data-v="hm">동시에</button><button data-v="mix">섞기</button></div></div>
+        <p class="muted" id="eqLvInfo" style="margin-top:14px;font-size:14px"></p>
+        <div class="g eqtip" id="eqTip"><h3>외우는 요령</h3><p class="muted">문제를 풀면 여기에 그 정답을 기억하는 요령이 나옵니다.</p></div>
+      </div>
+      <div class="float">
+        <div class="gtop"><div><span class="k">점수</span><b id="eqScore">0 / 0</b></div><div><span class="k">연속</span><b id="eqStreak">0</b></div><div><span class="k">최고 기록</span><b id="eqBest">0</b></div></div>
+        <div class="nqq" id="eqQ">▶ 새 문제를 눌러 시작하세요</div>
+        <div class="row" style="margin-bottom:12px"><button class="pill" id="eqNew">▶ 새 문제</button><button class="pill ghost" id="eqRe">다시 듣기</button><button class="pill ghost" id="eqRoot">첫 음만</button></div>
+        <div class="nqans" id="eqAns"></div>
+        <p class="gfb" id="eqFb" aria-live="polite"></p>
+        <div class="row" id="eqCmp" hidden><button class="pill ghost" id="eqHearOk">정답 소리</button><button class="pill ghost" id="eqHearMine">내가 고른 소리</button></div>
+      </div>
+    </div>
+  </div></section>
   <section class="sec" id="h-circle"><div class="wrap split">
     <div class="c5w"><svg id="c5" viewBox="-210 -210 420 420" role="img" aria-label="5도권: 바깥 원은 메이저 조, 안쪽 원은 관계 마이너 조"></svg></div>
     <div><span class="lab"><i><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216ZM172.42,72.84l-64,32a8.05,8.05,0,0,0-3.58,3.58l-32,64A8,8,0,0,0,80,184a8.1,8.1,0,0,0,3.58-.84l64-32a8.05,8.05,0,0,0,3.58-3.58l32-64a8,8,0,0,0-10.74-10.74ZM138,138,97.89,158.11,118,118l40.15-20.07Z"></path></svg></i>03 · 5도권</span><h2 class="t">시계 방향으로<br><span class="gx">완전5도씩</span></h2>
@@ -497,7 +572,15 @@ thead th{background:var(--grad);color:#fff}
       <p class="muted">메이저는 <mark>온·온·반·온·온·온·반</mark>, 내추럴 마이너는 <mark>온·반·온·온·반·온·온</mark>. 반음(반)이 어디 있는지가 느낌을 정합니다.</p></div>
     <div class="scin"><label for="scRoot" class="k">루트 입력 (예: C, F#, Bb)</label><input id="scRoot" value="C" maxlength="3" autocomplete="off"><div class="seg roots" id="scRoots"></div></div>
     <div class="grid c2" id="scOut"></div>
-    <details class="scall"><summary>12개 조 메이저 · 마이너 스케일 전체 표 보기</summary><div class="scroll"><table id="scAll"></table></div></details>
+        <details class="scall"><summary>12개 조 메이저 · 마이너 스케일 전체 표 보기</summary><div class="scroll"><table id="scAll"></table></div></details>
+  </div></section>
+  <section class="sec dk2" id="h-mode"><div class="wrap">
+    <div class="mdbox">
+      <div class="head"><div><span class="lab">04+ · 스케일별로 들어보기</span><h2 class="t">같은 루트, 다른 색깔<br><span class="gx">모드 7개 + 밴드 단골 스케일</span></h2></div>
+        <p class="muted">루트는 바로 위 04 스케일표에서 고른 음을 따라갑니다. <mark>드론 위에서 듣기</mark>를 누르면 루트가 계속 깔린 채로 스케일이 올라갔다 내려옵니다. 모드의 색깔은 이렇게 들어야 잘 들립니다.</p></div>
+      <div class="seg" id="mdList"></div>
+      <div class="mdcard g" id="mdCard"></div>
+    </div>
   </div></section>
   <section class="sec" id="h-fret"><div class="wrap">
     <div class="head"><div><span class="lab"><i><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 256 256" aria-hidden="true" width="1em" height="1em" xmlns="http://www.w3.org/2000/svg"><path d="M249.66,46.34l-40-40a8,8,0,0,0-11.31,11.32L200.69,20,140.52,80.16C117.73,68.3,92.21,69.29,76.75,84.74a42.27,42.27,0,0,0-9.39,14.37A8.24,8.24,0,0,1,59.81,104c-14.59.49-27.26,5.72-36.65,15.11C11.08,131.22,6,148.6,8.74,168.07,11.4,186.7,21.07,205.15,36,220s33.34,24.56,52,27.22A71.13,71.13,0,0,0,98.1,248c15.32,0,28.83-5.23,38.76-15.16,9.39-9.39,14.62-22.06,15.11-36.65a8.24,8.24,0,0,1,4.92-7.55,42.12,42.12,0,0,0,14.37-9.39c15.45-15.46,16.44-41,4.58-63.77L236,55.31l2.34,2.34a8,8,0,1,0,11.32-11.31ZM160,167.93a26.12,26.12,0,0,1-8.95,5.83,24.24,24.24,0,0,0-15,21.89c-.36,10.46-4,19.41-10.43,25.88-8.44,8.43-21,11.95-35.36,9.89C75,229.25,59.73,221.19,47.27,208.73S26.75,181,24.58,165.81c-2-14.37,1.46-26.92,9.89-35.36C40.94,124,49.89,120.37,60.35,120h0a24.22,24.22,0,0,0,21.89-15,26.12,26.12,0,0,1,5.83-9c5.49-5.49,13-8.13,21.38-8.13a49.38,49.38,0,0,1,19.13,4.19L108.5,112.19a32,32,0,1,0,35.31,35.31l20.08-20.08C170.41,142.71,169.47,158.41,160,167.93Zm-10.4-61.48a72.9,72.9,0,0,1,5.93,6.75l-15.42,15.42a32.22,32.22,0,0,0-12.68-12.68l15.42-15.43A73,73,0,0,1,149.55,106.45ZM112,128a16,16,0,0,1,16,16h0a16,16,0,1,1-16-16Zm48.85-32.85a86.94,86.94,0,0,0-6.68-6L176,67.31,188.69,80l-21.83,21.82A86.94,86.94,0,0,0,160.86,95.14ZM200,68.68,187.32,56,212,31.31,224.69,44ZM93.66,194.33a8,8,0,0,1-11.31,11.32l-32-32a8,8,0,0,1,11.32-11.31Z"></path></svg></i>05 · 기타 · 베이스 지판 음계</span><h2 class="t">지판 위에서<br><span class="gx">음계 찾기</span></h2></div>
@@ -519,6 +602,30 @@ thead th{background:var(--grad);color:#fff}
     </div>
   </div></section>
 
+  <section class="sec" id="h-name" style="padding-top:0"><div class="wrap">
+    <div class="head"><div><span class="lab">06 · 지판 음이름 암기표</span><h2 class="t">줄마다 0~12프렛,<br><span class="gx">음이름 외우기</span></h2></div>
+      <p class="muted">12프렛까지만 외우면 끝입니다. 12프렛부터는 <mark>개방현과 같은 음이 한 옥타브 위에서</mark> 다시 시작합니다. 먼저 자연음(C D E F G A B)만 외우고, ♯·♭는 그 사이 칸으로 찾으세요.</p></div>
+    <div class="nmctl">
+      <div><span class="k">악기</span><div class="seg" id="nmInst"><button data-v="g">일렉기타 6현</button><button data-v="b">베이스 4현</button></div></div>
+      <div><span class="k">보기</span><div class="seg" id="nmShow"><button data-v="all">전체</button><button data-v="nat">자연음만</button><button data-v="hide">가리고 외우기</button></div></div>
+      <div><span class="k">♯·♭ 표기</span><div class="seg" id="nmAcc"><button data-v="s">♯</button><button data-v="f">♭</button><button data-v="sf">둘 다</button></div></div>
+    </div>
+    <div class="scroll nmwrap"><table class="nmt" id="nmTable"></table></div>
+    <p class="muted nmnote" id="nmNote"></p>
+    <div class="split nmq" style="margin-top:34px">
+      <div><span class="lab">퀴즈</span><h2 class="t2">이 자리는 무슨 음?</h2><p class="muted">줄 번호와 프렛을 보고 음이름을 고르세요. 레벨 1은 자연음 자리만, 레벨 2는 ♯·♭ 자리까지 나옵니다.</p>
+        <div class="seg" id="nqLevel" style="margin-top:14px"><button data-v="1">레벨 1 · 자연음</button><button data-v="2">레벨 2 · 12음 전체</button></div>
+        <div class="seg" id="nqRange" style="margin-top:8px"><button data-v="5">0–5프렛</button><button data-v="12">0–12프렛</button></div></div>
+      <div class="float">
+        <div class="gtop"><div><span class="k">점수</span><b id="nqScore">0 / 0</b></div><div><span class="k">연속</span><b id="nqStreak">0</b></div><div><span class="k">최고 기록</span><b id="nqBest">0</b></div></div>
+        <div class="nqq" id="nqQ">시작을 누르세요</div>
+        <div class="nqans" id="nqAns"></div>
+        <p class="gfb" id="nqFb" aria-live="polite"></p>
+        <div class="row"><button class="pill" id="nqNew">새 문제</button><button class="pill ghost" id="nqReset">점수 초기화</button></div>
+      </div>
+    </div>
+    <div class="grid c3" style="margin-top:28px" id="nmTips"></div>
+  </div></section>
 </div>
 
 <!-- HAP -->
@@ -1102,14 +1209,14 @@ $('#scAll').innerHTML='<thead><tr><th>조</th><th>1</th><th>2</th><th>3</th><th>
   return `<tr><td><b>${pretty(m)} 메이저</b></td>${a.map(x=>`<td>${x}</td>`).join('')}<td>${sg}</td></tr><tr class="mn"><td>${pretty(MIN[i])} 마이너</td>${b.map(x=>`<td>${x}</td>`).join('')}<td>${sg}</td></tr>`}).join('')+'</tbody>';
 /* fretboard */
 const FBI={g:{name:'기타',open:[64,59,55,50,45,40],lab:['1','2','3','4','5','6']},b:{name:'베이스',open:[43,38,33,28],lab:['1','2','3','4']}};
-const FBM=[['major','메이저 스케일',[0,2,4,5,7,9,11],[0,1,2,3,4,5,6]],['minor','마이너 스케일',[0,2,3,5,7,8,10],[0,1,2,3,4,5,6]],['pM','메이저 펜타토닉',[0,2,4,7,9],[0,1,2,4,5]],['pm','마이너 펜타토닉',[0,3,5,7,10],[0,2,3,4,6]],['blues','블루스',[0,3,5,6,7,10],[0,2,3,4,4,6]],['cM','메이저 코드톤',[0,4,7],[0,2,4]],['cm','마이너 코드톤',[0,3,7],[0,2,4]],['c7','7 코드톤',[0,4,7,10],[0,2,4,6]],['all','모든 음',[0,1,2,3,4,5,6,7,8,9,10,11],null]];
+const FBM=[['major','메이저 스케일',[0,2,4,5,7,9,11],[0,1,2,3,4,5,6]],['minor','마이너 스케일',[0,2,3,5,7,8,10],[0,1,2,3,4,5,6]],['pM','메이저 펜타토닉',[0,2,4,7,9],[0,1,2,4,5]],['pm','마이너 펜타토닉',[0,3,5,7,10],[0,2,3,4,6]],['blues','블루스',[0,3,5,6,7,10],[0,2,3,4,4,6]],['cM','메이저 코드톤',[0,4,7],[0,2,4]],['cm','마이너 코드톤',[0,3,7],[0,2,4]],['c7','7 코드톤',[0,4,7,10],[0,2,4,6]],['dor','도리안',[0,2,3,5,7,9,10],[0,1,2,3,4,5,6]],['phr','프리지안',[0,1,3,5,7,8,10],[0,1,2,3,4,5,6]],['lyd','리디안',[0,2,4,6,7,9,11],[0,1,2,3,4,5,6]],['mix','믹솔리디안',[0,2,4,5,7,9,10],[0,1,2,3,4,5,6]],['loc','로크리안',[0,1,3,5,6,8,10],[0,1,2,3,4,5,6]],['all','모든 음',[0,1,2,3,4,5,6,7,8,9,10,11],null]];
 const DEG={0:'R',1:'♭2',2:'2',3:'♭3',4:'3',5:'4',6:'♭5',7:'5',8:'♭6',9:'6',10:'♭7',11:'7'};
 const DCOL=s=>s===0?ROLE.R:(s===3||s===4)?ROLE[3]:s===7?ROLE[5]:(s===10||s===11)?ROLE[7]:'#64748B';
 const SHARP=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const F={i:'g',m:0,l:'n',r:0};const NF=15;
 $('#fbMode').innerHTML=FBM.map((m,i)=>`<button data-v="${i}">${m[1].replace(' 스케일','')}</button>`).join('');
 $('#fbRoot').innerHTML=ROOTS.map((n,i)=>`<button data-i="${i}">${pretty(n)}</button>`).join('');
-function fbNotes(){const r=parse(ROOTS[F.r]),m=FBM[F.m],map={};m[2].forEach((s,k)=>{const pc=(r.pc+s)%12;let n;if(m[3]){n=s===6?spell(r,4,6):spell(r,m[3][k],s)}else n=s===0?r.name:SHARP[pc];map[pc]={s,n}});return{r,map}}
+function fbNotes(){const r=parse(ROOTS[F.r]),m=FBM[F.m],map={};m[2].forEach((s,k)=>{const pc=(r.pc+s)%12;let n;if(m[3]){n=spell(r,m[3][k],s)}else n=s===0?r.name:SHARP[pc];map[pc]={s,n}});return{r,map}}
 const FBZ=[['전체',0,15],['0–7프렛',0,7],['5–12프렛',5,12],['10–15프렛',10,15]];F.z=window.innerWidth<700?1:0;
 $('#fbZone').innerHTML=FBZ.map((z,i)=>`<button data-v="${i}">${z[0]}</button>`).join('');
 function drawFB(){const I=FBI[F.i],st=I.open.length,{r,map}=fbNotes();const [,a,b]=FBZ[F.z];const cells=[];for(let f=a===0?1:a;f<=b;f++)cells.push(f);
@@ -1119,10 +1226,10 @@ function drawFB(){const I=FBI[F.i],st=I.open.length,{r,map}=fbNotes();const [,a,
   for(let k=0;k<=n;k++)o+=`<line x1="${X0+k*FW}" x2="${X0+k*FW}" y1="${Y0-14}" y2="${Y0+(st-1)*SG+14}" class="${k===0&&a===0?'nut':'fret'}"/>`;
   cells.forEach(f=>{o+=`<text x="${cx(f)}" y="${H-6}" class="fn${[3,5,7,9,12,15].includes(f)?' on':''}">${f}</text>`});
   I.open.forEach((m0,si)=>{const y=Y0+si*SG;o+=`<line x1="${X0}" x2="${X0+n*FW}" y1="${y}" y2="${y}" class="str" style="stroke-width:${1+si*(F.i==='b'?.8:.45)}"/><text x="${a===0?10:4}" y="${y+4}" class="sl">${I.lab[si]}</text>`;
-    const fs=a===0?[0,...cells]:cells;fs.forEach(f=>{const midi=m0+f,pc=midi%12,hit=map[pc];if(!hit)return;const x=f===0?X0-24:cx(f);const t=F.l==='d'?DEG[hit.s]:pretty(hit.n);
+    const fs=a===0?[0,...cells]:cells;fs.forEach(f=>{const midi=m0+f,pc=midi%12,hit=map[pc];if(!hit)return;const x=f===0?X0-24:cx(f);const t=F.l==='d'?(hit.s===6&&FBM[F.m][0]==='lyd'?'♯4':DEG[hit.s]):pretty(hit.n);
       o+=`<g class="fdot" data-m="${midi}" tabindex="0" role="button" aria-label="${I.lab[si]}번줄 ${f}프렛 ${hit.n} (${DEG[hit.s]})"><circle cx="${x}" cy="${y}" r="${hit.s===0?14:12}" style="fill:${DCOL(hit.s)}"${f?'':' class="open"'}/><text x="${x}" y="${y+4}">${t}</text></g>`})});
   const svg=$('#fb');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.minWidth=Math.round(W*.62)+'px';svg.style.aspectRatio=W+'/'+H;svg.setAttribute('aria-label',`${I.name} 지판 ${a}~${b}프렛, ${pretty(r.name)} ${FBM[F.m][1]}`);svg.innerHTML=o;
-  $('#fbTitle').textContent=`${I.name} · ${pretty(r.name)} ${FBM[F.m][1]}`;$('#fbPlay').disabled=F.m===8;
+  $('#fbTitle').textContent=`${I.name} · ${pretty(r.name)} ${FBM[F.m][1]}`;$('#fbPlay').disabled=FBM[F.m][0]==='all';
   const wr=$('.fbwrap');wr.scrollLeft=0;requestAnimationFrame(()=>$('#fbHint').hidden=!(wr.scrollWidth>wr.clientWidth+4));
   [['#fbInst','v',F.i],['#fbMode','v',String(F.m)],['#fbLab','v',F.l],['#fbRoot','i',String(F.r)],['#fbZone','v',String(F.z)]].forEach(([id,k,v])=>document.querySelectorAll(id+' button').forEach(bt=>bt.setAttribute('aria-pressed',bt.dataset[k]===v)))}
 const pluck=m=>{const a=actx();if(!a)return;tone(m+(F.i==='b'?12:0),a.currentTime+.01,F.i==='b'?1.4:1.1,.35);if(F.i==='b')tone(m,a.currentTime+.01,1.4,.3)};
@@ -1132,6 +1239,142 @@ $('#fb').addEventListener('keydown',e=>{const g=e.target.closest('.fdot');if(g&&
 $('#fbPlay').addEventListener('click',()=>{const I=FBI[F.i],{r}=fbNotes(),low=Math.min(...I.open);let base=low+((r.pc-low%12+12)%12);const ss=[...FBM[F.m][2],12];const a=actx();if(!a)return;const t=a.currentTime+.03;
   ss.forEach((s,k)=>{tone(base+s+(F.i==='b'?12:0),t+k*.3,.6,.3)})});
 drawFB();
+/* 청음 연습 */
+(function(){
+const IV=[[1,'단2도','m2','반음 1칸','죠스 테마의 "빠-밤". 가장 부딪히는 소리'],[2,'장2도','M2','반음 2칸','생일 축하 노래 첫 두 음절("생일")'],[3,'단3도','m3','반음 3칸','학교종 "솔솔라라 솔솔<b>미</b>"의 솔→미(내려감). 마이너 느낌의 핵심'],[4,'장3도','M3','반음 4칸','"When the Saints Go Marching In" 첫 두 음. 메이저 느낌의 핵심'],[5,'완전4도','P4','반음 5칸','바그너 결혼행진곡 첫 두 음("빰-빠밤")'],[6,'증4도','TT','반음 6칸','심슨 가족 테마 시작. 불안하게 떠 있는 소리'],[7,'완전5도','P5','반음 7칸','반짝반짝 작은 별 "반짝"의 도→솔. 파워코드 소리'],[8,'단6도','m6','반음 8칸','5도보다 한 칸 넓고 살짝 슬픈 소리. 내려감으로 들으면 장3도 거꾸로'],[9,'장6도','M6','반음 9칸','"My Bonnie" 첫 두 음. NBC 방송 차임'],[10,'단7도','m7','반음 10칸','스타트렉(원작) 테마 시작. 7코드의 맛'],[11,'장7도','M7','반음 11칸','옥타브에서 반음 모자란, 찌르는 듯한 소리'],[12,'옥타브','P8','반음 12칸','"Somewhere Over the Rainbow" 첫 두 음. 같은 이름의 음']];
+const IVL={1:[4,7,12],2:[2,3,4,5,7,9,12],3:[1,2,3,4,5,6,7,8,9,10,11,12]};
+const CH=[['M','메이저',[0,4,7],'밝고 안정. 3음이 장3도(반음 4칸)'],['m','마이너',[0,3,7],'어둡고 차분. 3음이 단3도(반음 3칸)'],['dim','디미니쉬',[0,3,6],'작게 오그라든 긴장. 단3도 두 번'],['aug','오그먼트',[0,4,8],'붕 떠서 어디론가 가려는 소리. 장3도 두 번'],['sus4','서스4',[0,5,7],'3음 대신 4음. 해결을 기다리는 소리'],['7','도미넌트7',[0,4,7,10],'메이저에 단7도. 블루스·록의 기본, 다음 코드로 가고 싶어 함'],['maj7','메이저7',[0,4,7,11],'메이저에 장7도. 부드럽고 세련, 시티팝 느낌'],['m7','마이너7',[0,3,7,10],'마이너에 단7도. 촉촉하고 그루비']];
+const CHL={1:['M','m'],2:['M','m','dim','aug','sus4'],3:['M','m','dim','aug','sus4','7','maj7','m7']};
+const SCS=[['ion','아이오니안 (메이저)',[0,2,4,5,7,9,11],'밝음의 기준. 도레미파솔라시도'],['aeo','에올리안 (마이너)',[0,2,3,5,7,8,10],'3·6·7음이 낮아 슬픈 소리'],['dor','도리안',[0,2,3,5,7,9,10],'마이너인데 6음이 밝아서 쿨한 소리'],['mix','믹솔리디안',[0,2,4,5,7,9,10],'메이저인데 마지막 7음이 낮아 록 느낌'],['lyd','리디안',[0,2,4,6,7,9,11],'메이저에서 4음이 올라가 몽환적'],['phr','프리지안',[0,1,3,5,7,8,10],'첫 걸음(2음)이 반음이라 어둡고 이국적'],['loc','로크리안',[0,1,3,5,6,8,10],'♭2·♭5, 가장 불안정'],['pM','메이저 펜타토닉',[0,2,4,7,9],'다섯 음, 밝고 시원'],['pm','마이너 펜타토닉',[0,3,5,7,10],'다섯 음, 록·블루스 솔로']];
+const SCL={1:['ion','aeo'],2:['ion','aeo','dor','mix','pm'],3:['ion','aeo','dor','mix','lyd','phr','loc','pM','pm']};
+const INFO={iv:{1:'장3도 · 완전5도 · 옥타브 — 가장 잘 들리는 세 가지',2:'장2도 · 단3도 · 장3도 · 완전4도 · 완전5도 · 장6도 · 옥타브',3:'반음 1칸부터 옥타브까지 12가지 전부'},ch:{1:'메이저 vs 마이너',2:'+ 디미니쉬 · 오그먼트 · 서스4',3:'+ 7 · 메이저7 · 마이너7 (4음 코드)'},sc:{1:'메이저 vs 마이너',2:'+ 도리안 · 믹솔리디안 · 마이너 펜타토닉',3:'모드 7개 + 펜타토닉 2개 전부'}};
+const S={t:'iv',lv:1,dir:'up',sc:0,n:0,st:0,q:null,ans:false,mine:null};
+const BK=()=>{try{return JSON.parse(localStorage.getItem('eqBest')||'{}')}catch(e){return{}}};
+const key=()=>S.t+S.lv;
+const opts=()=>S.t==='iv'?IVL[S.lv].map(s=>IV[s-1]):S.t==='ch'?CHL[S.lv].map(k=>CH.find(c=>c[0]===k)):SCL[S.lv].map(k=>SCS.find(c=>c[0]===k));
+const optKey=o=>S.t==='iv'?o[0]:o[0];
+const optLab=o=>S.t==='iv'?`${o[1]}<small>${o[3]}</small>`:S.t==='ch'?`${o[1]}<small>${o[0]}</small>`:o[1].replace(' (','<small>(').replace(')',')</small>');
+let tm=[];const clr=()=>{tm.forEach(clearTimeout);tm=[]};
+function playOpt(o,q){const a=actx();if(!a)return;clr();const t=a.currentTime+.05,b=q.base;
+  if(S.t==='iv'){const d=q.d,s=o[0];if(d==='hm'){tone(b,t,1.6,.28);tone(b+s,t,1.6,.28)}else if(d==='down'){tone(b+s,t,1,.3);tone(b,t+.75,1.2,.3)}else{tone(b,t,1,.3);tone(b+s,t+.75,1.2,.3)}}
+  else if(S.t==='ch'){o[2].forEach(s=>tone(b+s,t,1.8,.5/o[2].length+.06));o[2].forEach((s,i)=>tone(b+s,t+2+i*.28,.8,.24))}
+  else{const up=[...o[2],12],ud=[...up,...o[2].slice().reverse()],g=.3;tone(b-12,t,ud.length*g+1,.18);tone(b-5,t,ud.length*g+1,.08);ud.forEach((s,i)=>tone(b+s,t+i*g,g*2,.26))}}
+function ui(){$('#eqScore').textContent=`${S.sc} / ${S.n}`;$('#eqStreak').textContent=S.st;$('#eqBest').textContent=BK()[key()]||0;
+  [['#eqType',S.t],['#eqLv',String(S.lv)],['#eqDir',S.dir]].forEach(([id,v])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)));
+  $('#eqDirBox').hidden=S.t!=='iv';$('#eqLvInfo').textContent='레벨 '+S.lv+' · '+INFO[S.t][S.lv]}
+function drawAns(dis){$('#eqAns').innerHTML=opts().map(o=>`<button data-k="${optKey(o)}"${dis?' disabled':''}>${optLab(o)}</button>`).join('')}
+function newQ(){const os=opts(),o=os[Math.floor(Math.random()*os.length)];let d=S.dir;if(d==='mix')d=['up','down','hm'][Math.floor(Math.random()*3)];
+  const base=S.t==='sc'?57+Math.floor(Math.random()*7):S.t==='ch'?52+Math.floor(Math.random()*10):52+Math.floor(Math.random()*12);
+  S.q={o,d,base};S.ans=false;S.mine=null;$('#eqCmp').hidden=true;$('#eqFb').textContent='';$('#eqFb').className='gfb';
+  $('#eqQ').textContent=S.t==='iv'?`두 음 사이의 음정은? (${d==='up'?'올라감':d==='down'?'내려감':'동시에'})`:S.t==='ch'?'이 코드는? (화음 → 한 음씩)':'이 스케일은? (드론 위에서 올라갔다 내려옴)';
+  drawAns(false);playOpt(o,S.q)}
+$('#eqAns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.q||S.ans)return;S.ans=true;S.n++;
+  const ok=String(optKey(S.q.o))===b.dataset.k;S.mine=opts().find(o=>String(optKey(o))===b.dataset.k);
+  document.querySelectorAll('#eqAns button').forEach(x=>{if(x.dataset.k===String(optKey(S.q.o)))x.classList.add('ok')});
+  const nm=S.t==='iv'?S.q.o[1]:S.q.o[1];
+  if(ok){S.sc++;S.st++;const bk=BK();if(S.st>(bk[key()]||0)){bk[key()]=S.st;try{localStorage.setItem('eqBest',JSON.stringify(bk))}catch(e){}}$('#eqFb').textContent='정답! '+nm;$('#eqFb').className='gfb ok'}
+  else{S.st=0;b.classList.add('no');$('#eqFb').textContent=`아쉬워요. 정답은 ${nm}. 아래 버튼으로 두 소리를 비교해 보세요.`;$('#eqFb').className='gfb no';$('#eqCmp').hidden=false}
+  const o=S.q.o,tip=S.t==='iv'?o[4]:S.t==='ch'?o[3]:o[3];$('#eqTip').innerHTML=`<h3>${nm}</h3><p class="muted">${tip}</p>`;ui()});
+$('#eqNew').addEventListener('click',newQ);
+$('#eqRe').addEventListener('click',()=>{if(S.q)playOpt(S.q.o,S.q);else newQ()});
+$('#eqRoot').addEventListener('click',()=>{if(!S.q)return;const a=actx();if(!a)return;const f=S.t==='iv'&&S.q.d==='down'?S.q.base+S.q.o[0]:S.q.base;tone(f,a.currentTime+.03,1.2,.3)});
+$('#eqHearOk').addEventListener('click',()=>S.q&&playOpt(S.q.o,S.q));
+$('#eqHearMine').addEventListener('click',()=>S.q&&S.mine&&playOpt(S.mine,S.q));
+[['#eqType','t',x=>x],['#eqLv','lv',x=>+x],['#eqDir','dir',x=>x]].forEach(([id,k,f])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=f(b.dataset.v);if(k!=='dir'){S.sc=S.n=S.st=0;S.q=null;$('#eqQ').textContent='▶ 새 문제를 눌러 시작하세요';$('#eqFb').textContent='';$('#eqCmp').hidden=true;drawAns(true)}ui()}));
+ui();drawAns(true);
+})();
+/* 스케일별로 들어보기 (모드) */
+(function(){
+// [이름, 영문, 반음, 글자간격, 비교기준(0=아이오니안,5=에올리안,null), 느낌태그, 설명, 쓰임, 지판id]
+const MD=[
+['아이오니안','Ionian',[0,2,4,5,7,9,11],[0,1,2,3,4,5,6],null,['밝음','안정','= 메이저'],'우리가 아는 그 메이저 스케일. 모든 모드를 비교하는 기준점입니다.','동요, 대부분의 가요·팝 후렴','major'],
+['도리안','Dorian',[0,2,3,5,7,9,10],[0,1,2,3,4,5,6],5,['마이너','세련','그루브'],'마이너인데 <mark>6음이 반음 높아서(♮6)</mark> 덜 슬프고 쿨합니다. 펑크·재즈에서 마이너 코드 위 솔로의 단골.','펑크, 퓨전, 시티팝 마이너 곡, 산타나','dor'],
+['프리지안','Phrygian',[0,1,3,5,7,8,10],[0,1,2,3,4,5,6],5,['어두움','긴장','스페인풍'],'마이너에서 <mark>2음이 반음 낮은(♭2)</mark> 스케일. 루트 바로 위 반음이 이국적이고 묵직한 긴장을 만듭니다.','메탈 리프, 플라멩코, 영화 긴장 장면','phr'],
+['리디안','Lydian',[0,2,4,6,7,9,11],[0,1,2,3,4,5,6],0,['밝음+','몽환','떠오름'],'메이저에서 <mark>4음이 반음 높은(♯4)</mark> 스케일. 하늘에 떠 있는 듯한 꿈같은 밝음.','영화·게임 OST, 드림팝, 조 사트리아니','lyd'],
+['믹솔리디안','Mixolydian',[0,2,4,5,7,9,10],[0,1,2,3,4,5,6],0,['밝음','록','블루지'],'메이저에서 <mark>7음이 반음 낮은(♭7)</mark> 스케일. 밝지만 시원하게 털털한 록 사운드.','클래식 록, 블루스 록, 펑크(funk) 도미넌트 잼','mix'],
+['에올리안','Aeolian',[0,2,3,5,7,8,10],[0,1,2,3,4,5,6],0,['슬픔','진지','= 내추럴 마이너'],'우리가 아는 마이너 스케일. 메이저와 비교하면 3·6·7음이 반음 낮습니다.','발라드, 록 발라드, 대부분의 마이너 곡','minor'],
+['로크리안','Locrian',[0,1,3,5,6,8,10],[0,1,2,3,4,5,6],5,['불안','어두움','실험'],'<mark>♭2와 ♭5</mark>를 함께 가진 가장 불안정한 모드. 루트 코드가 감화음이라 곡 전체에 쓰긴 어렵고, 잠깐의 색깔로 씁니다.','메탈 일부, 재즈 m7♭5 코드 위','loc'],
+null,
+['메이저 펜타토닉','Major Pentatonic',[0,2,4,7,9],[0,1,2,4,5],null,['밝음','쉬움','틀리기 어려움'],'메이저에서 4·7음을 뺀 다섯 음. 반음 충돌이 없어 <mark>아무 데나 쳐도 잘 어울립니다</mark>. 첫 즉흥 연주에 추천.','컨트리, 팝 기타 필인, 밝은 록 솔로','pM'],
+['마이너 펜타토닉','Minor Pentatonic',[0,3,5,7,10],[0,2,3,4,6],null,['록','블루스','기타 솔로 1순위'],'마이너에서 2·6음을 뺀 다섯 음. 기타 솔로의 기본 박스 모양이 바로 이것입니다.','록·블루스 기타 솔로, 베이스 필인','pm'],
+['블루스','Blues',[0,3,5,6,7,10],[0,2,3,4,4,6],null,['블루지','끈적함'],'마이너 펜타토닉에 <mark>♭5(블루 노트)</mark> 한 음을 더한 스케일. 스치듯 지나가며 쓰면 블루스 맛이 납니다.','블루스, 록, 펑크(funk)','blues']];
+const DG={0:'1',1:'♭2',2:'2',3:'♭3',4:'3',5:'4',6:'♯4',7:'5',8:'♭6',9:'6',10:'♭7',11:'7'};
+const dg=(s,lt)=>s===6&&lt===4?'♭5':DG[s];
+const STEP=d=>d===1?'반':d===2?'온':d===3?'1½':'';
+let cur=1,busy=[];
+$('#mdList').innerHTML=MD.map((m,i)=>m?`<button data-i="${i}">${m[0]}<small>${m[1]}</small></button>`:'<span class="sep"></span>').join('');
+const root=()=>parse($('#scRoot').value);
+const chars=m=>{if(m[4]===null)return[];const b=MD[m[4]][2];return m[2].map((s,i)=>s!==b[i]?i:-1).filter(i=>i>=0)};
+function stopAll(){busy.forEach(clearTimeout);busy=[];document.querySelectorAll('.mdcard .scn span.on').forEach(x=>x.classList.remove('on'))}
+function drawMd(){const r=root(),m=MD[cur];document.querySelectorAll('#mdList button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===cur));
+  if(!r){$('#mdCard').innerHTML='<p class="muted">위 루트 입력칸에 C, F#, Bb처럼 넣어 주세요.</p>';return}
+  const ns=m[2].map((s,i)=>spell(r,m[3][i],s)),ch=chars(m),st=[...m[2],12];
+  const base=m[4]===null?'':`<p class="muted" style="font-size:13px;margin:4px 0 0">테두리 강조 칸 = ${MD[m[4]][0]}(${m[4]===0?'메이저':'마이너'})와 다른 음 · 이 모드의 색깔을 만드는 음</p>`;
+  $('#mdCard').innerHTML=`<div class="mdtop"><div><h3>${pretty(r.name)} ${m[0]}<small>${m[1]}</small></h3><div class="mdfeel">${m[5].map(t=>`<span>${t}</span>`).join('')}</div></div></div>
+   <div class="scn">${ns.map((n,i)=>`<span data-k="${i}" class="${ch.includes(i)?'ch':''}"><small>${dg(m[2][i],m[3][i])}</small><b>${pretty(n)}</b></span><i class="${st[i+1]-st[i]===1?'h':''}">${STEP(st[i+1]-st[i])}</i>`).join('')}<span data-k="${ns.length}"><small>8</small><b>${pretty(ns[0])}</b></span></div>${base}
+   <p class="mddesc">${m[6]}</p><p class="muted" style="font-size:13px">자주 쓰는 곳 · ${m[7]}</p>
+   <div class="piano sm" id="mdPiano"></div>
+   <div class="mdbtns"><button class="pill" data-a="up">${IC.play} 올라가기</button><button class="pill ghost" data-a="ud">올라갔다 내려오기</button><button class="pill ghost" data-a="drone">드론 위에서 듣기</button>${m[4]!==null?`<button class="pill ghost" data-a="cmp">${MD[m[4]][0]}와 번갈아 듣기</button>`:''}<button class="pill ghost" data-a="fb">지판에서 보기</button><button class="pill ghost" data-a="stop">정지</button></div>`;
+  const mk={};m[2].forEach((s,i)=>mk[r.pc+s]={t:dg(s,m[3][i]),n:ns[i],c:i===0?ROLE.R:ch.includes(i)?'#FF2E7E':'#64748B'});mk[r.pc+12]={t:'8',n:r.name,c:ROLE.R};piano($('#mdPiano'),mk)}
+function run(semis,gap,o){const a=actx();if(!a)return 0;stopAll();const r=root();const lo=r.pc>=7?48:60,t0=a.currentTime+.05,spans=[...document.querySelectorAll('.mdcard .scn span')];
+  if(o&&o.drone){const d=semis.length*gap+1.2;tone(lo-12+r.pc,t0,d,.22);tone(lo-12+r.pc+7,t0,d,.12)}
+  semis.forEach((s,k)=>{tone(lo+r.pc+s,t0+k*gap,gap*2.2,.28);if(o&&o.idx){busy.push(setTimeout(()=>{spans.forEach(x=>x.classList.remove('on'));const e=spans[o.idx[k]];e&&e.classList.add('on')},(k*gap+.05)*1000))}});
+  busy.push(setTimeout(()=>spans.forEach(x=>x.classList.remove('on')),(semis.length*gap+.3)*1000));return semis.length*gap}
+$('#mdList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;stopAll();cur=+b.dataset.i;drawMd();const m=MD[cur];run([...m[2],12],.24,{idx:[...m[2].keys(),m[2].length]})});
+$('#mdCard').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const m=MD[cur],n=m[2].length,up=[...m[2],12],ui=[...Array(n+1).keys()];
+  const a=b.dataset.a;
+  if(a==='up')run(up,.3,{idx:ui});
+  else if(a==='ud')run([...up,...m[2].slice().reverse()],.26,{idx:[...ui,...ui.slice(0,n).reverse()]});
+  else if(a==='drone')run([...up,...m[2].slice().reverse()],.42,{idx:[...ui,...ui.slice(0,n).reverse()],drone:1});
+  else if(a==='cmp'){const bs=MD[m[4]][2];const d=run([...bs,12],.24,{});const t=setTimeout(()=>{run(up,.24,{idx:ui})},(d+.6)*1000);busy.push(t)}
+  else if(a==='fb'){const r=root();const ri=ROOTS.findIndex(x=>parse(x).pc===r.pc);const fi=FBM.findIndex(x=>x[0]===m[8]);if(ri>=0)F.r=ri;if(fi>=0)F.m=fi;drawFB();$('#h-fret').scrollIntoView({behavior:'smooth'})}
+  else stopAll()});
+$('#mdCard').addEventListener('click',e=>{const s=e.target.closest('.scn span');if(!s)return;const m=MD[cur],k=+s.dataset.k,r=root();tone((r.pc>=7?48:60)+r.pc+(k<m[2].length?m[2][k]:12),undefined,.9,.3)});
+$('#scRoot').addEventListener('input',drawMd);$('#scRoots').addEventListener('click',()=>setTimeout(drawMd));
+drawMd();
+})();
+/* 지판 음이름 암기표 */
+(function(){
+const NI={g:{name:'일렉기타',open:[64,59,55,50,45,40],ol:['E','B','G','D','A','E']},b:{name:'베이스',open:[43,38,33,28],ol:['G','D','A','E']}};
+const NS=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],NFL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'],NAT=[0,2,4,5,7,9,11];
+const S={i:'g',v:'all',a:'s'};const isN=pc=>NAT.includes(pc);
+const nm=(pc,a)=>isN(pc)?NS[pc]:a==='s'?NS[pc]:a==='f'?NFL[pc]:NS[pc]+'<br>'+NFL[pc];
+function drawNM(){const I=NI[S.i];let h='<thead><tr><th class="sn">줄 \\ 프렛</th>';
+  for(let f=0;f<=12;f++)h+=`<th class="${[3,5,7,9].includes(f)?'on':f===12?'on o12':''}">${f===0?'개방':f}</th>`;h+='</tr></thead><tbody>';
+  I.open.forEach((m0,si)=>{h+=`<tr><th class="sn">${si+1}번줄<small>개방 ${I.ol[si]}</small></th>`;
+    for(let f=0;f<=12;f++){const m=m0+f,pc=m%12,n=isN(pc);const cls=[n?'nat':'acc',pc===0?'c':'',S.v==='nat'&&!n?'off':''].join(' ');
+      h+=`<td class="f${f}"><button class="${cls}" data-m="${m}" aria-label="${si+1}번줄 ${f}프렛 ${NS[pc]}${n?'':' / '+NFL[pc]}"><span>${nm(pc,S.a)}</span></button></td>`}
+    h+='</tr>'});
+  const t=$('#nmTable');t.innerHTML=h+'</tbody>';t.classList.toggle('hide',S.v==='hide');
+  $('#nmNote').innerHTML=S.v==='hide'?'칸을 누르면 음이름이 열리고 소리가 납니다. 다시 누르면 닫힙니다. 점선 = 개방현, 보라 테두리 = 12프렛(개방현과 같은 음). 연 칸은 원래 색으로 돌아옵니다.':'칸을 누르면 소리가 납니다. 빨간 칸 = C(위치 기준점), 점선 = 개방현, 보라 테두리 = 12프렛(개방현과 같은 음).';
+  [['#nmInst',S.i],['#nmShow',S.v],['#nmAcc',S.a]].forEach(([id,v])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)))}
+const nPluck=m=>{const a=actx();if(!a)return;const b=S.i==='b';tone(m+(b?12:0),a.currentTime+.01,b?1.4:1.1,.35);if(b)tone(m,a.currentTime+.01,1.4,.3)};
+$('#nmTable').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(S.v==='hide')b.classList.toggle('show');nPluck(+b.dataset.m);b.classList.remove('ping');void b.offsetWidth;b.classList.add('ping')});
+[['#nmInst','i'],['#nmShow','v'],['#nmAcc','a']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[k]=b.dataset.v;drawNM();if(k==='i')nqNew()}));
+/* quiz */
+const Q={lv:1,rg:5,sc:0,n:0,st:0,best:+(localStorage.getItem&&(()=>{try{return localStorage.getItem('nqBest')}catch(e){return 0}})())||0,cur:null,done:false};
+function nqUI(){$('#nqScore').textContent=`${Q.sc} / ${Q.n}`;$('#nqStreak').textContent=Q.st;$('#nqBest').textContent=Q.best;
+  [['#nqLevel',String(Q.lv)],['#nqRange',String(Q.rg)]].forEach(([id,v])=>document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)))}
+function nqNew(){const I=NI[S.i];let si,f,pc,g=0;do{si=Math.floor(Math.random()*I.open.length);f=Math.floor(Math.random()*(Q.rg+1));pc=(I.open[si]+f)%12;g++}while(Q.lv===1&&!isN(pc)&&g<200);
+  Q.cur={si,f,pc,m:I.open[si]+f};Q.done=false;$('#nqQ').innerHTML=`${I.name} <b>${si+1}번줄</b>(${I.ol[si]}) <b>${f===0?'개방':f+'프렛'}</b>은?`;$('#nqFb').textContent='';
+  const opts=Q.lv===1?NAT:[0,1,2,3,4,5,6,7,8,9,10,11];$('#nqAns').innerHTML=opts.map(p=>`<button data-p="${p}">${isN(p)?NS[p]:NS[p]+'<br><small>'+NFL[p]+'</small>'}</button>`).join('');nqUI()}
+$('#nqAns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!Q.cur||Q.done)return;Q.done=true;const ok=+b.dataset.p===Q.cur.pc;Q.n++;
+  if(ok){Q.sc++;Q.st++;if(Q.st>Q.best){Q.best=Q.st;try{localStorage.setItem('nqBest',Q.best)}catch(e){}}b.classList.add('ok');$('#nqFb').textContent='정답! '+(isN(Q.cur.pc)?NS[Q.cur.pc]:NS[Q.cur.pc]+' / '+NFL[Q.cur.pc])}
+  else{Q.st=0;b.classList.add('no');const r=$('#nqAns').querySelector(`[data-p="${Q.cur.pc}"]`);r&&r.classList.add('ok');$('#nqFb').textContent=`아쉬워요. 정답은 ${isN(Q.cur.pc)?NS[Q.cur.pc]:NS[Q.cur.pc]+' / '+NFL[Q.cur.pc]} — 개방 ${NI[S.i].ol[Q.cur.si]}에서 ${Q.cur.f}칸 올라간 자리`}
+  nPluck(Q.cur.m);nqUI();setTimeout(nqNew,ok?900:2200)});
+$('#nqNew').addEventListener('click',nqNew);$('#nqReset').addEventListener('click',()=>{Q.sc=Q.n=Q.st=0;nqUI()});
+$('#nqLevel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q.lv=+b.dataset.v;nqNew()});
+$('#nqRange').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Q.rg=+b.dataset.v;nqNew()});
+/* tips */
+const TIPS=[['개방현부터 외우기','기타는 6번줄부터 <b>E A D G B E</b>, 베이스는 4번줄부터 <b>E A D G</b>. 기타 아래 4줄과 베이스 4줄은 이름이 같습니다. 문장으로: "<b>E</b>very <b>A</b>pple <b>D</b>oes <b>G</b>row <b>B</b>ig <b>E</b>ventually".'],
+['반음 두 곳: E–F, B–C','자연음 사이는 보통 두 칸(온음)인데, <mark>E→F, B→C만 한 칸</mark>입니다. 그래서 E♯, B♯ 칸은 따로 없습니다. 개방 E줄 1프렛은 F, 개방 B줄 1프렛은 C.'],
+['12프렛 = 다시 처음','12프렛은 개방현과 같은 이름(한 옥타브 위)입니다. 13프렛은 1프렛과, 15프렛은 3프렛과 같은 이름입니다. 점 두 개 자리가 12프렛.'],
+['5프렛 = 다음 줄 개방','아래 줄 5프렛은 바로 위 줄 개방현과 같은 음입니다(튜닝할 때 쓰는 원리). 기타는 <b>3번줄(G)→2번줄(B)만 4프렛</b>이 예외입니다. 베이스는 예외 없음.'],
+['옥타브 모양','6·5번줄 음은 <b>두 줄 위, 두 프렛 오른쪽</b>에 같은 이름이 있습니다(예: 6번줄 3프렛 G → 4번줄 5프렛 G). 베이스도 똑같이 4·3번줄 → 2·1번줄로 씁니다.'],
+['하루 한 줄, 5분','오늘은 6번줄(베이스 4번줄)만. 메트로놈 60에 맞춰 "C 찾기 → D 찾기…"를 말하면서 누릅니다. 루트를 찾는 줄(기타 6·5번, 베이스 4·3번)이 먼저입니다.']];
+$('#nmTips').innerHTML=TIPS.map(([h,p],i)=>`<div class="g${i===1?' blk':''}"><h3>${h}</h3><p class="muted">${p}</p></div>`).join('');
+drawNM();nqNew();
+})();
 
 drawB();drawInv();gUI();drawC5();drawSc();
 return{}})();
