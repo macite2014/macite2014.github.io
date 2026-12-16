@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-title" content="업무체크"><meta name="theme-color" content="#0E3B29">
@@ -356,9 +356,12 @@ function tasksView() {
 }
 
 /* ── 일정 ── */
+let part = 'work';
 function evRow(e) {
+  if (e.calOnly) return h('div', { class: 'ev' }, h('b', {}, e.title), h('p', {}, [e.end > e.start ? range(e) : '', e.time, e.place].filter(Boolean).join(' · ')), h('p', {}, 'MA 캘린더에만 있음 · 대표님만 봅니다'));
   const inner = [h('b', {}, e.title), h('p', {}, [e.start ? (e.end > e.start ? range(e) : '') : e.date || '날짜 미정', e.time, e.place].filter(Boolean).join(' · ')),
     (e.work || e.client) && h('p', {}, [e.client, e.work].filter(Boolean).join(' · ')),
+    e.personal && ME !== 'staff' && h('p', {}, '업무진행표에 올라가 있음'),
     e.people && h('p', {}, e.people), e.memo && h('p', {}, '비고: ' + e.memo),
     e.warn && h('p', { class: 'warn' }, '날짜 확인: ' + e.warn), e.busy && h('p', {}, '저장 중')];
   return ME === 'staff' ? h('div', { class: 'ev' }, inner) : h('button', { type: 'button', class: 'ev', title: '일정 수정', onclick: () => openRow(e) }, inner);
@@ -370,12 +373,17 @@ function openRow(e) {
   if (e.busy) return toast('앞서 고친 내용을 저장하는 중입니다. 잠시 뒤에 눌러 주세요.');
   const was = { title: e.title, due: e.start || '', end: e.end > e.start ? e.end : '', time: e.t0, time2: e.t1, timeText: e.t0 ? '' : e.time, place: e.place, client: e.client, work: e.work, people: e.staff || [], note: e.memo || '' };
   const form = taskForm(was, true);
-  openDlg('업무진행표 일정 수정', e.warn && h('p', { class: 'err' }, '날짜 확인: ' + e.warn + '. 날짜를 확인하고 저장하면 요일을 날짜에 맞게 고칩니다.'), form.el,
+  let kind = e.personal ? 'p' : 'w';
+  const seg = h('span', { class: 'seg', role: 'group', 'aria-label': '구분' }), drawSeg = () => seg.replaceChildren(...[['w', '업무일정'], ['p', '개인일정']].map(([k, t]) => h('button', { type: 'button', 'aria-pressed': String(kind === k), onclick: () => { kind = k; drawSeg(); } }, t)));
+  drawSeg();
+  openDlg('업무진행표 일정 수정', e.warn && h('p', { class: 'err' }, '날짜 확인: ' + e.warn + '. 날짜를 확인하고 저장하면 요일을 날짜에 맞게 고칩니다.'),
+    h('p', { style: 'font-size:14px;color:var(--gray);margin:16px 0 5px' }, '구분 (이 앱에서만 나뉘고 업무진행표에는 표시되지 않습니다)'), seg, form.el,
     h('p', { style: 'font-size:14px;color:var(--gray)' }, '저장하면 업무진행표의 이 행이 바뀌고, 직원과 표 링크를 가진 사람에게도 보입니다.' + (S.mode === 'live' ? ' MA 캘린더에는 다음 동기화 때 반영됩니다.' : '')),
     h('div', { class: 'btns' }, h('button', { class: 'btn p', onclick: () => {
       let now; try { now = form.get(); } catch (x) { return toast(x.message); }
       const patch = {};
       Object.keys(now).forEach(k => { if (JSON.stringify(now[k]) !== JSON.stringify(was[k])) patch[k === 'note' ? 'memo' : k] = now[k]; });
+      if (kind !== (e.personal ? 'p' : 'w')) patch.kind = kind;
       if (e.warn && now.due) { patch.due = now.due; patch.end = now.end; }
       $('#dlg').close();
       if (!Object.keys(patch).length) return;
@@ -384,7 +392,7 @@ function openRow(e) {
       send('editRow', Object.assign({ patch }, at), { label: '일정 ' + e.title, local: () => {
         const x = S.sched.concat(S.undated || []).find(y => y.tabYear === at.tabYear && y.rowNo === at.rowNo && y.rowKey === at.rowKey); if (!x) return;
         const timed = 'time' in patch || 'time2' in patch;
-        Object.assign(x, { title: now.title, place: now.place, client: now.client, work: now.work, staff: now.people, people: who(now.people), memo: now.note, busy: true });
+        Object.assign(x, { title: now.title, place: now.place, client: now.client, work: now.work, staff: now.people, people: who(now.people), memo: now.note, personal: kind === 'p', busy: true });
         if (timed) Object.assign(x, { t0: now.time, t1: now.time2, time: now.time ? now.time + (now.time2 ? '~' + now.time2 : '') : '' });
         if (now.due) { Object.assign(x, { start: now.due, end: now.end || now.due, warn: '' }); if (S.undated.includes(x)) { S.undated = S.undated.filter(y => y !== x); S.sched.push(x); } }
       } });
@@ -392,17 +400,22 @@ function openRow(e) {
       e.linked && twice('업무진행표에서 빼기', '표에서만 빼기 (캘린더에는 남음)', () => { send('hideRow', { id: e.id }, { label: '표에서 빼기 ' + e.title, local: () => { S.sched = S.sched.filter(x => x.id !== e.id); } }); $('#dlg').close(); })));
 }
 function schedView() {
-  const T = S.today, days = {};
-  S.sched.filter(e => e.end >= T).forEach(e => { const k = e.start < T ? T : e.start; (days[k] = days[k] || []).push(e); });
+  const T = S.today, days = {}, soon = S.sched.filter(e => e.end >= T);
+  const own = soon.filter(e => e.personal).concat((S.personal || []).map(e => Object.assign({ calOnly: true, time: e.t0 ? e.t0 + (e.t1 && e.t1 !== e.t0 ? '~' + e.t1 : '') : '' }, e)));
+  const work = soon.filter(e => !e.personal), mine = part === 'own' && ME !== 'staff';
+  (mine ? own : work).forEach(e => { const k = e.start < T ? T : e.start; (days[k] = days[k] || []).push(e); });
+  const undated = (S.undated || []).filter(e => !!e.personal === mine);
+  const pick = (k, t, n) => h('button', { type: 'button', 'aria-pressed': String(part === k), onclick: () => { part = k; render(); } }, t + ' ' + n);
   const keys = Object.keys(days).sort();
   keys.forEach(k => days[k].sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''))); // 시간 없는 종일 일정 먼저
   return h('section', {},
-    h('h2', {}, '업무진행표 일정', h('small', {}, '앞으로 ' + keys.reduce((n, k) => n + days[k].length, 0) + '건' + (ME === 'staff' ? '' : ' · 누르면 수정'))),
-    !keys.length && h('p', { class: 'empty' }, '앞으로 잡힌 일정이 없습니다.'),
+    h('h2', {}, '일정', ME !== 'staff' && h('small', {}, '일정을 누르면 수정')),
+    ME !== 'staff' && h('div', { class: 'seg', role: 'group', 'aria-label': '일정 구분', style: 'margin-bottom:6px' }, pick('work', '업무일정', work.length), pick('own', '개인일정', own.length)),
+    !keys.length && h('p', { class: 'empty' }, mine ? '앞으로 잡힌 개인일정이 없습니다.' : '앞으로 잡힌 업무일정이 없습니다.'),
     keys.map(k => h('div', { class: 'day' },
-      h('div', { class: 'd' + (k === T ? ' today' : '') }, (k.slice(0, 4) !== T.slice(0, 4) ? k.slice(2, 4) + '년 ' : '') + md(k), h('small', {}, k === T ? '오늘' : WDS[toD(k).getDay()] + '요일')),
+      h('div', { class: 'd' + (k === T ? ' today' : '') }, md(k), h('small', {}, k === T ? '오늘' : WDS[toD(k).getDay()] + '요일'), k.slice(0, 4) !== T.slice(0, 4) && h('small', {}, k.slice(0, 4) + '년')),
       h('div', {}, days[k].map(e => evRow(e))))),
-    S.undated && S.undated.length > 0 && h('details', { 'data-k': 'und' }, h('summary', {}, '날짜 미정 ' + S.undated.length + '건'), S.undated.map(u => evRow(u))));
+    undated.length > 0 && h('details', { 'data-k': 'und' }, h('summary', {}, '날짜 미정 ' + undated.length + '건'), undated.map(u => evRow(u))));
 }
 
 /* ── 확인 (대표) ── */
@@ -433,7 +446,7 @@ function reviewView() {
       h('div', { class: 'two' }, r.data.ev && card('MA 캘린더', r.data.ev), r.data.row && card('업무진행표', r.data.row)),
       h('div', { class: 'btns' }, Q[r.kind].a.map(([d, t, main]) => h('button', { class: 'btn' + (main ? ' p' : ''), onclick: () => { S.reviews = S.reviews.filter(x => x !== r); render(); act('decide', { id: r.id, decision: d }, '처리했습니다'); } }, t))))),
     h('h2', {}, '설정'),
-    h('label', { class: 'f', for: 'words' }, '개인 일정 단어 (쉼표로 구분). 제목이나 장소에 이 단어가 든 캘린더 일정은 업무진행표에 올리지 않고 먼저 묻습니다.'),
+    h('label', { class: 'f', for: 'words' }, '개인 일정 단어 (쉼표로 구분). 제목이나 장소에 이 단어가 들면 개인일정으로 나누고, 캘린더 일정은 업무진행표에 올리지 않고 먼저 묻습니다.'),
     words = h('textarea', { class: 'in', id: 'words', rows: 3 }, S.settings.privateWords),
     h('label', { class: 'f', for: 'mail' }, '아침 7시 알림 메일 주소 (쉼표로 여러 명). 비워 두면 보내지 않습니다.'),
     mail = h('input', { class: 'in', id: 'mail', type: 'text', value: S.settings.mailTo, placeholder: '예: name@gmail.com' }),
@@ -690,6 +703,16 @@ $('#full').addEventListener('click', () => { if (S) { const v = $('#q').value.tr
 $('#kakao').addEventListener('click', () => S && openKakao());
 $('#reload').addEventListener('click', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+/* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
+const BUILD = '20261216-5';
+async function checkBuild() {
+  if (document.hidden || $('#newver')) return;
+  try {
+    const t = await (await fetch('index.html', { cache: 'no-store' })).text(), m = t.match(/const BUILD = '([\w-]+)'/);
+    if (m && m[1] !== BUILD) $('#nav').before(h('div', { id: 'newver', role: 'status', style: 'background:var(--mist);padding:10px 20px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap' }, '새 버전이 나왔습니다.', h('button', { class: 'btn p', onclick: () => location.reload() }, '지금 바꾸기')));
+  } catch (e) { /* 다음에 다시 본다 */ }
+}
+if (LINK) { setInterval(checkBuild, 300000); setTimeout(checkBuild, 4000); document.addEventListener('visibilitychange', checkBuild); }
 addEventListener('hashchange', () => location.reload());
 if (LINK) { setInterval(() => { if (!document.hidden) refresh(); }, 60000); refresh(); }
 else { $('#sync').textContent = ''; $('#reload').hidden = true; $('#main').replaceChildren(h('p', { class: 'err' }, '개인 링크로 접속해 주세요. 링크는 장대표님께 받으실 수 있습니다.')); }
