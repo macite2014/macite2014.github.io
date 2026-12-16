@@ -24,7 +24,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .brand button{min-height:40px;padding:0 12px;border:1px solid #4A6F5E;border-radius:6px;font-size:14px}
 .add{margin-top:14px;background:#fff;color:var(--ink);border-radius:8px;padding:6px}
 .add .row{display:flex;gap:6px}
-.add input[type=text]{flex:1;min-width:0;border:0;padding:10px 12px;font-size:17px;background:none;outline:0}
+.add .line{flex:1;min-width:0;border:0;padding:10px 12px;font-size:17px;background:none;outline:0;min-height:46px}
 .add:focus-within{box-shadow:0 0 0 3px var(--green)}
 .go{background:var(--mid);color:#fff;border-radius:6px;padding:0 20px;min-height:46px;font-weight:700;white-space:nowrap}
 .go:disabled{opacity:.5}
@@ -33,7 +33,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .seg button{min-height:40px;padding:0 13px;font-size:15px;border-right:1px solid var(--line)}
 .seg button:last-child{border:0}
 .seg button[aria-pressed=true]{background:var(--deep);color:#fff;font-weight:500}
-.opts input[type=date]{border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 10px;background:#fff;font-size:15px}
+.opts input[type=date]{border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 10px;background:#fff;font-size:16px}
 .link{min-height:40px;padding:0 6px;color:var(--mid);font-weight:500;font-size:15px;text-decoration:underline;text-underline-offset:3px}
 #full{margin-left:auto}
 nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:5}
@@ -58,7 +58,7 @@ section>h2:first-child,.col>h2:first-child{margin-top:0}
 .meta .who{color:var(--mid);font-weight:500}
 .ack{flex:none;border:1px solid var(--mid);color:var(--mid);border-radius:6px;min-height:44px;padding:0 14px;font-weight:700;font-size:15px}
 .new{background:var(--mist);margin:0 -12px;padding:14px 12px;border-radius:8px;border:0;margin-bottom:8px}
-.day{display:grid;grid-template-columns:68px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.day{display:grid;grid-template-columns:68px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
 .day .d{font-weight:700;font-size:17px;line-height:1.4}.day .d small{display:block;font-weight:400;color:var(--gray);font-size:14px}
 .day .d.today{color:var(--mid)}
 .ev+.ev{margin-top:12px}
@@ -70,17 +70,17 @@ button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button
 #find{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 20px 0}
 #find input{flex:1 1 280px;max-width:460px}
 #find .chips button small{color:var(--gray);margin-left:5px;font-size:13px}#find .chips button[aria-pressed=true] small{color:#C6D8CE}
-@media(max-width:430px){#find .chips button{padding:0 8px;font-size:14px}#find .chips button small{margin-left:3px}.day{grid-template-columns:54px 1fr}}
+@media(max-width:430px){#find .chips button{padding:0 8px;font-size:14px}#find .chips button small{margin-left:3px}.day{grid-template-columns:54px minmax(0,1fr)}}
 .ev b{font-weight:500;font-size:16px}.ev p{margin:1px 0 0;font-size:14px;color:var(--gray)}
 .ev .warn{color:var(--ink);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{min-height:40px;padding:0 13px;border:1px solid #A9B8B0;border-radius:6px;font-size:15px;background:#fff}
 .chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:500}
-.pw{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-top:8px;font-weight:500}
-.etc{display:grid;grid-template-columns:64px 1fr;gap:0 8px;margin-top:8px}.etc>b{font-weight:500;padding-top:11px}
+.pw{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;margin-top:8px;font-weight:500}
+.etc{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 8px;margin-top:8px}.etc>b{font-weight:500;padding-top:11px}
 .er{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px;margin-bottom:8px}.er button{min-width:44px;color:var(--gray);font-size:14px}
-@media(max-width:430px){.etc{grid-template-columns:1fr}.etc>b{padding:4px 0}}
-.when{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media(max-width:430px){.etc{grid-template-columns:minmax(0,1fr)}.etc>b{padding:4px 0}}
+.when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .wd{font-size:15px;font-weight:700;color:var(--mid);margin:8px 0 0;min-height:23px}
 
 .att{border:1px dashed #A9B8B0;border-radius:6px;padding:10px 12px;margin-top:8px}
@@ -88,23 +88,33 @@ button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button
 .file{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .file .open{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:44px;text-align:left;color:var(--ink);text-decoration:none}
 .file .open b{font-weight:500;text-decoration:underline;text-underline-offset:3px}.file small{display:block;color:var(--gray);font-size:13px}
-.file img,.file .ty{flex:none;width:48px;height:48px;border-radius:4px;object-fit:cover;background:var(--mist);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mid)}
+.file img,.file .ty{flex:none;width:48px;height:48px;border-radius:4px;object-fit:contain;background:var(--mist);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mid)}
 .file .x{min-height:44px;padding:0 8px;color:var(--gray);font-size:14px;white-space:nowrap}
-.addlink{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
-.view{position:fixed;inset:0;background:rgba(20,26,23,.94);z-index:30;display:grid;grid-template-rows:auto 1fr;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.view div{display:flex;gap:8px;padding:12px 16px;align-items:center}.view div span{flex:1;min-width:0}.view .btn{color:var(--ink)}
-.view img{width:100%;height:100%;min-height:0;object-fit:contain}
+.addlink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.view{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0;background:#141A17;color:#fff;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow:hidden}
+.view[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.vh{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;align-items:center}.vh span{flex:1 1 240px;min-width:0}.view .btn{color:var(--ink)}
+.vi{overflow:auto;min-height:0}.vi img{display:block;width:100%;height:100%;object-fit:contain}
+.vi.big img{width:auto;height:auto;min-width:100%;max-width:none}
+/* 글자가 칸을 넘으면 줄을 바꾸고 칸이 따라 늘어난다 */
+.grow{field-sizing:content;white-space:pre-wrap;overflow-wrap:anywhere}
+.line{display:block;resize:none!important;overflow:hidden;line-height:1.5}
+.addlink .btn,form.btns .btn{flex:none;align-self:end}.add .go{flex:none;align-self:start}
+.file .open b{word-break:break-all}
+@media(max-width:430px){.addlink{grid-template-columns:minmax(0,1fr)}.addlink .btn{justify-self:start}.vh span{flex-basis:100%}}
+@supports(-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0}}
 
 .memo{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 28px;align-items:start}
 .mlist{max-height:calc(100vh - 190px);overflow:auto;padding-right:4px}
 .mrow{display:block;width:100%;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);border-radius:0}
-.mrow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow span{display:block;font-size:14px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow b{display:block;font-weight:500}.mrow span{display:block;font-size:14px;color:var(--gray)}
 .mrow[aria-current=true]{background:var(--deep);color:#fff;border-radius:6px;border-color:transparent}.mrow[aria-current=true] span{color:#C6D8CE}
 .medit textarea{display:block;width:100%;min-height:calc(100vh - 300px);border:1px solid var(--line);border-radius:8px;padding:16px;font-size:17px;line-height:1.65;resize:vertical;background:#fff}
 .mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.mbar .st{margin-left:auto;font-size:14px;color:var(--gray)}
-.mlinks a{display:block;color:var(--mid);padding:6px 0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlinks a{display:block;color:var(--mid);padding:6px 0;font-size:15px}
 @media(min-width:960px){.mback{display:none}}
-@media(max-width:959px){.memo{display:block}.memo.open .mside,.memo:not(.open) .medit{display:none}.mlist{max-height:none}.medit textarea{min-height:55vh}}
+@media(max-width:959px){.memo{display:block}.memo.open .mside,.memo:not(.open) .medit{display:none}.mlist{max-height:none}.medit textarea{min-height:55vh;resize:none}}
+@media(min-width:960px){.medit textarea{field-sizing:fixed}}
 .radio{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}
 .radio input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--mid)}
 .radio small{display:block;color:var(--gray);font-size:14px}
@@ -113,7 +123,7 @@ button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button
 .box p{margin:0 0 10px}.box .q{font-weight:500}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
 
-.btn{white-space:nowrap;border:1px solid #A9B8B0;border-radius:6px;min-height:44px;padding:0 16px;font-weight:500;background:#fff}
+.btn{max-width:100%;overflow-wrap:break-word;border:1px solid #A9B8B0;border-radius:6px;min-height:44px;padding:6px 16px;font-weight:500;background:#fff}
 .btn.p{background:var(--mid);border-color:var(--mid);color:#fff;font-weight:700}
 .two{display:grid;gap:8px;margin-bottom:12px}
 .two div{background:var(--mist);border-radius:6px;padding:10px 12px;font-size:15px}.two small{display:block;color:var(--gray);font-size:13px}
@@ -131,7 +141,7 @@ dialog::backdrop{background:rgba(14,59,41,.5)}
 .db{padding:4px 20px 24px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .cm{padding:8px 0;border-bottom:1px solid var(--line)}.cm small{color:var(--gray);display:block}
-.pick{display:grid;grid-template-columns:28px 1fr;gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.pick{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
 .pick>input{width:24px;height:24px;accent-color:var(--mid);margin:11px 0 0}
 .pick .opts{border:0;padding:6px 0 0;margin:0}
 .pick small{color:var(--gray)}
@@ -148,7 +158,7 @@ dialog::backdrop{background:rgba(14,59,41,.5)}
 <header class="top"><div class="wrap">
   <div class="brand"><div class="name"><b>업무체크</b><span class="sync" id="sync">불러오는 중</span></div><button id="cut" type="button" hidden>바로가기 만들기</button><button id="reload" type="button">새로고침</button></div>
   <form class="add" id="add" hidden>
-    <div class="row"><input type="text" id="q" maxlength="200" autocomplete="off" placeholder="빠른 등록 (예: 금요일까지 견적서)" aria-label="내용"><button class="go">등록</button></div>
+    <div class="row"><textarea class="grow line" id="q" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="빠른 등록 (예: 금요일까지 견적서)" aria-label="내용"></textarea><button class="go">등록</button></div>
     <div class="opts"><span id="qOwner"></span><input type="date" id="qDue" aria-label="날짜"><button type="button" class="link" id="full">자세히 입력</button><button type="button" class="link" id="kakao">카톡 붙여넣기</button></div>
   </form>
 </div></header>
@@ -204,6 +214,26 @@ const range = x => day(x.start) + (x.end > x.start ? ' ~ ' + day(x.end) : '');
 
 const TOAST = $('#toast');
 $('#dlg').addEventListener('close', () => document.body.append(TOAST));
+// 한 줄 칸도 글이 길면 아래로 늘어난다. 줄바꿈 글자는 넣지 않는다
+const line = p => { const { type, ...o } = p; return h('textarea', Object.assign({ rows: 1 }, o, { class: (o.class || '') + ' grow line' })); };
+const AUTO = window.CSS && CSS.supports('field-sizing', 'content');
+function fit(e) { // 칸 높이를 스스로 맞추지 못하는 브라우저용
+  if (AUTO || !e.offsetParent || (e.closest('.medit') && innerWidth >= 960)) return;
+  const box = $('#dlg'), y = scrollY, dy = box.scrollTop;
+  e.style.height = 'auto'; e.style.height = e.scrollHeight + e.offsetHeight - e.clientHeight + 'px';
+  if (scrollY !== y) scrollTo(0, y); if (box.scrollTop !== dy) box.scrollTop = dy;
+}
+const fitAll = () => { if (!AUTO) document.querySelectorAll('textarea.grow').forEach(fit); };
+document.addEventListener('input', e => {
+  const x = e.target; if (!x.matches('textarea.grow')) return;
+  if (x.matches('.line') && !e.isComposing && /[\r\n]/.test(x.value)) { const at = x.selectionStart; x.value = x.value.replace(/\r?\n|\r/g, ' '); x.setSelectionRange(at, at); }
+  fit(x);
+}, true);
+document.addEventListener('beforeinput', e => { // 한글을 쓰는 중에 누른 엔터도 한 번만 온다
+  if (!/^insert(LineBreak|Paragraph)$/.test(e.inputType) || !e.target.matches('textarea.line')) return;
+  e.preventDefault(); const f = e.target.form; if (f) f.requestSubmit();
+});
+addEventListener('resize', fitAll);
 function toast(t) { const e = TOAST; ($('#dlg').open ? $('#dlg') : document.body).append(e); // 열린 창 뒤에 가리지 않게
   e.textContent = t; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 3500); }
 function call(action, arg) {
@@ -404,7 +434,7 @@ function taskRow(t, fresh) {
         !ro && t.scope === 'board' && h('span', {}, '업무진행표 등록'),
         !ro && !done && !theirs && h('span', {}, NAME[OTHER] + ' 확인 전'),
         t.files && t.files.length > 0 && h('span', {}, '첨부 ' + t.files.length),
-        last && h('span', {}, NAME[last.by] + ': ' + last.text.slice(0, 40)))),
+        last && h('span', {}, NAME[last.by] + ': ' + cut(last.text, 60)))),
     fresh && h('button', { class: 'ack', onclick: () => editTask(t.id, { ack: true }) }, '확인'));
 }
 function tasksView() {
@@ -521,8 +551,9 @@ function schedView() {
 /* ── 메모: 첫 줄이 제목, 쓰는 대로 저장 ── */
 const M = new Map(); // 화면의 메모. 아직 저장하지 않은 글(dirty)은 서버에서 온 내용으로 덮지 않는다
 let memoSel = '', memoOpen = false, memoT = 0, memoFrom = null, memoUI = null;
-const mTitle = m => (m.text.split('\n').find(x => x.trim()) || '새 메모').trim().slice(0, 100);
-const mRest = m => { const a = m.text.split('\n').map(x => x.trim()).filter(Boolean); return (a[1] || '').slice(0, 100); };
+const cut = (x, n) => x.length > n ? x.slice(0, n) + '…' : x;
+const mTitle = m => cut((m.text.split('\n').find(x => x.trim()) || '새 메모').trim(), 100);
+const mRest = m => { const a = m.text.split('\n').map(x => x.trim()).filter(Boolean); return cut(a[1] || '', 100); };
 function mergeMemos() {
   if (!S || !S.memos || memoFrom === S.memos) return;
   memoFrom = S.memos;
@@ -561,7 +592,7 @@ function newMemo() {
 function memoView() {
   const ui = memoUI || (memoUI = (() => {
     const u = { id: null };
-    u.ta = h('textarea', { 'aria-label': '메모 내용', maxlength: 40000, placeholder: '첫 줄이 제목이 됩니다. 쓰는 대로 저장됩니다.', oninput: () => {
+    u.ta = h('textarea', { class: 'grow', 'aria-label': '메모 내용', maxlength: 40000, placeholder: '첫 줄이 제목이 됩니다. 쓰는 대로 저장됩니다.', oninput: () => {
       const m = M.get(memoSel); if (!m) return;
       m.text = u.ta.value; m.dirty = true; m.updated = stamp(); drawMemo(); clearTimeout(memoT); memoT = setTimeout(flushMemos, 1200);
     }, onblur: flushMemos });
@@ -591,7 +622,7 @@ function drawMemo() {
   const m = M.get(memoSel);
   u.none.hidden = !!m; u.bar.hidden = u.ta.hidden = u.links.hidden = !m;
   if (!m) { u.id = null; return; }
-  if (u.id !== m.id || u.ta.value !== m.text) { const same = u.id === m.id, at = u.ta.selectionStart; u.ta.value = m.text; u.id = m.id; if (same && document.activeElement === u.ta) u.ta.setSelectionRange(at, at); }
+  if (u.id !== m.id || u.ta.value !== m.text) { const same = u.id === m.id, at = u.ta.selectionStart; u.ta.value = m.text; u.id = m.id; requestAnimationFrame(() => fit(u.ta)); if (same && document.activeElement === u.ta) u.ta.setSelectionRange(at, at); }
   const mine = m.by === ME, state = m.dirty ? (writes ? '저장 중' : '쓰는 중') : m.rev ? '저장됨' : '';
   const sig = [m.id, m.pin, m.share, mine].join();
   if (u.sig !== sig) { // 쓰는 동안 버튼을 다시 만들지 않는다
@@ -638,9 +669,9 @@ function reviewView() {
       h('div', { class: 'btns' }, Q[r.kind].a.map(([d, t, main]) => h('button', { class: 'btn' + (main ? ' p' : ''), onclick: () => { S.reviews = S.reviews.filter(x => x !== r); render(); act('decide', { id: r.id, decision: d }, '처리했습니다'); } }, t))))),
     h('h2', {}, '설정'),
     h('label', { class: 'f', for: 'words' }, '개인 일정 단어 (쉼표로 구분). 제목이나 장소에 이 단어가 들면 개인일정으로 나누고, 캘린더 일정은 업무진행표에 올리지 않고 먼저 묻습니다.'),
-    words = h('textarea', { class: 'in', id: 'words', rows: 3 }, S.settings.privateWords),
+    words = h('textarea', { class: 'in grow', style: 'min-height:98px', id: 'words', rows: 3 }, S.settings.privateWords),
     h('label', { class: 'f', for: 'mail' }, '아침 7시 알림 메일 주소 (쉼표로 여러 명). 비워 두면 보내지 않습니다.'),
-    mail = h('input', { class: 'in', id: 'mail', type: 'text', value: S.settings.mailTo, placeholder: '예: name@gmail.com' }),
+    mail = line( { class: 'in', id: 'mail', type: 'text', value: S.settings.mailTo, placeholder: '예: name@gmail.com' }),
     h('div', { class: 'btns', style: 'margin-top:12px' }, h('button', { class: 'btn', onclick: () => act('settings', { privateWords: words.value, mailTo: mail.value }, '저장했습니다') }, '설정 저장'),
       h('a', { class: 'btn', style: 'display:inline-flex;align-items:center;text-decoration:none;color:inherit', href: S.boardUrl, target: '_blank', rel: 'noopener' }, '업무진행표 열기')),
     h('details', { style: 'margin-top:24px', 'data-k': 'log' }, h('summary', {}, '처리 기록'), h('ul', { class: 'plain' }, S.log.map(x => h('li', {}, h('span', { style: 'flex-basis:96px' }, x.at.slice(5)), x.text)))));
@@ -683,6 +714,7 @@ function openDlg(title, ...kids) {
   const d = $('#dlg');
   d.replaceChildren(h('div', { class: 'dh' }, title, h('button', { onclick: () => d.close() }, '닫기')), h('div', { class: 'db' }, kids));
   if (!d.open) d.showModal();
+  fitAll();
   d.scrollTop = 0;
 }
 /* ── 첨부: 파일·이미지·링크 ── */
@@ -694,7 +726,7 @@ function thumbOf(f) {
   return new Promise(ok => {
     const u = URL.createObjectURL(f), i = new Image(), end = v => { URL.revokeObjectURL(u); ok(v); };
     i.onerror = () => end('');
-    i.onload = () => { try { const c = document.createElement('canvas'), k = Math.max(160 / i.width, 160 / i.height); c.width = c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 160, 160); g.drawImage(i, (160 - i.width * k) / 2, (160 - i.height * k) / 2, i.width * k, i.height * k); end(c.toDataURL('image/jpeg', .7)); } catch (e) { end(''); } };
+    i.onload = () => { try { const c = document.createElement('canvas'), k = Math.min(160 / i.width, 160 / i.height); c.width = c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 160, 160); g.drawImage(i, (160 - i.width * k) / 2, (160 - i.height * k) / 2, i.width * k, i.height * k); end(c.toDataURL('image/jpeg', .7)); } catch (e) { end(''); } };
     i.src = u;
   });
 }
@@ -709,9 +741,14 @@ async function openFile(x, btn) {
     const bin = atob(r.data), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
     const img = /^image\/(png|jpe?g|gif|webp|heic|heif|bmp)$/.test(r.mime);
     const url = URL.createObjectURL(new Blob([a], { type: img ? r.mime : 'application/octet-stream' }));
-    const save = () => { const l = h('a', { href: url, download: r.name }); $('#dlg').append(l); l.click(); l.remove(); };
+    const save = () => { const l = h('a', { href: url, download: r.name }); (document.querySelector('.view') || $('#dlg')).append(l); l.click(); l.remove(); };
     if (!img) { save(); toast('내려받았습니다: ' + r.name); setTimeout(() => URL.revokeObjectURL(url), 60000); }
-    else { const v = h('div', { class: 'view' }, h('div', {}, h('span', {}, r.name), h('button', { class: 'btn', onclick: save }, '내려받기'), h('button', { class: 'btn', onclick: () => { v.remove(); URL.revokeObjectURL(url); } }, '닫기')), h('img', { src: url, alt: r.name })); $('#dlg').append(v); v.querySelectorAll('button')[1].focus(); }
+    else {
+      const pic = h('img', { src: url, alt: r.name }), box = h('div', { class: 'vi' }, pic), big = h('button', { class: 'btn', onclick: () => { big.textContent = box.classList.toggle('big') ? '화면에 맞추기' : '크게 보기'; box.scrollTo(0, 0); } }, '크게 보기');
+      const v = h('dialog', { class: 'view', 'aria-label': r.name }, h('div', { class: 'vh' }, h('span', {}, r.name), big, h('button', { class: 'btn', onclick: save }, '내려받기'), h('button', { class: 'btn', onclick: () => v.close() }, '닫기')), box);
+      v.addEventListener('close', () => { v.remove(); URL.revokeObjectURL(url); });
+      TOAST.hidden = true; document.body.append(v); v.showModal(); v.querySelectorAll('button')[2].focus();
+    }
   } catch (e) { toast(String(e.message || e)); }
   btn.disabled = false;
 }
@@ -722,7 +759,7 @@ function attachBox(t) {
   const now = () => t.id ? ((S.tasks.find(x => x.id === t.id) || {}).files || []) : wait;
   const draw = () => list.replaceChildren(...now().map(x => {
     const ty = x.kind === 'link' ? '링크' : (x.name.split('.').pop() || '파일').slice(0, 4).toUpperCase(), th = x.thumb || thumbs[x.id];
-    const label = [th ? h('img', { src: th, alt: '' }) : h('span', { class: 'ty' }, ty), h('span', { style: 'min-width:0' }, h('b', {}, x.name || x.url), h('small', {}, x.kind === 'link' ? (x.name ? x.url.slice(0, 60) : '링크') : size(x.size)))];
+    const label = [th ? h('img', { src: th, alt: '' }) : h('span', { class: 'ty' }, ty), h('span', { style: 'min-width:0' }, h('b', {}, x.name || x.url), h('small', {}, x.kind === 'link' ? (x.name ? x.url : '링크') : size(x.size)))];
     return h('div', { class: 'file' },
       x.kind === 'link' ? h('a', { class: 'open', href: /^https?:/i.test(x.url) ? x.url : null, target: '_blank', rel: 'noopener noreferrer' }, label) : x.id ? h('button', { type: 'button', class: 'open', onclick: e => openFile(x, e.currentTarget) }, label) : h('span', { class: 'open' }, label),
       t.id && !x.id ? h('span', { class: 'x', style: 'display:flex;align-items:center' }, '저장 중') : drop(x));
@@ -746,13 +783,13 @@ function attachBox(t) {
     if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
     if (!/^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/i.test(v)) return toast('링크 주소를 확인해 주세요');
     if (!t.id) wait.push({ kind: 'link', name: '', url: v }); else sendLink(t.id, v).then(draw);
-    url.value = ''; draw();
+    url.value = ''; fit(url); draw();
   };
   const loadThumbs = () => { draw(); if (t.id && now().some(x => /^image\//.test(x.mime) && !thumbs[x.id])) call('thumbs', { taskId: t.id }).then(a => { a.forEach(x => { if (/^data:image\/jpeg;base64,/.test(x.thumb)) thumbs[x.id] = x.thumb; }); draw(); }, () => {}); };
   const el = h('div', { class: 'att' }, list,
     h('div', { class: 'btns', style: 'margin-top:8px;align-items:center' }, h('button', { type: 'button', class: 'btn', onclick: () => pick.click() }, '파일·이미지 추가'), h('small', { style: 'color:var(--gray)' }, '한 개에 10MB까지. PC에서는 끌어다 놓거나 붙여넣어도 됩니다.')),
     pick = h('input', { type: 'file', multiple: true, hidden: true, onchange: () => { add(pick.files).finally(() => pick.value = ''); } }),
-    h('div', { class: 'addlink' }, url = h('input', { class: 'in', type: 'text', inputmode: 'url', autocapitalize: 'off', placeholder: '링크 주소 붙여넣기', 'aria-label': '링크 주소', maxlength: 2000, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } } }), h('button', { type: 'button', class: 'btn', onclick: addLink }, '링크 추가')), state);
+    h('div', { class: 'addlink' }, url = line( { class: 'in', type: 'text', inputmode: 'url', autocapitalize: 'off', placeholder: '링크 주소 붙여넣기', 'aria-label': '링크 주소', maxlength: 2000, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); addLink(); } } }), h('button', { type: 'button', class: 'btn', onclick: addLink }, '링크 추가')), state);
   loadThumbs();
   return { el, wait, state,
     pendingLink: () => url.value.trim() ? addLink() : null,
@@ -767,7 +804,7 @@ function attachBox(t) {
 /* 입력 양식: 새 업무와 수정에 같이 쓴다 */
 const BLANK = { title: '', due: '', end: '', time: '', time2: '', place: '', client: '', work: '', people: [], note: '' };
 function taskForm(t, row) { // row: 업무진행표 일정(메모 대신 표의 비고, 첨부 없음)
-  const f = {}, inp = (k, label, p) => [h('label', { class: 'f', for: 'f-' + k }, label), f[k] = h('input', Object.assign({ class: 'in', id: 'f-' + k, value: t[k], maxlength: 200 }, p))];
+  const f = {}, inp = (k, label, p) => [h('label', { class: 'f', for: 'f-' + k }, label), f[k] = (p ? x => h('input', x) : line)(Object.assign({ class: 'in', id: 'f-' + k, value: t[k], maxlength: 200 }, p))];
   let people = t.people.map(p => Object.assign({}, p));
   const wd = h('p', { class: 'wd', 'aria-live': 'polite' }), works = h('div', {});
   const showWd = () => {
@@ -779,24 +816,24 @@ function taskForm(t, row) { // row: 업무진행표 일정(메모 대신 표의 
   const etcBox = p => {
     const list = readEtc(p.w); if (!list.length) list.push({ name: '', job: '' });
     const box = h('div', {}), save = () => p.w = writeEtc(list); // 손대지 않으면 표에 적힌 글을 그대로 둔다
-    const draw = () => box.replaceChildren(...list.map((x, i) => h('div', { class: 'er' },
-      h('input', { class: 'in', value: x.name, maxlength: 40, placeholder: '이름', 'aria-label': '기타 담당자 이름', oninput: e => { x.name = e.target.value; save(); } }),
-      h('input', { class: 'in', value: x.job, maxlength: 100, placeholder: '업무', 'aria-label': '기타 담당자 업무', oninput: e => { x.job = e.target.value; save(); } }),
+    const draw = () => { box.replaceChildren(...list.map((x, i) => h('div', { class: 'er' },
+      line({ class: 'in', value: x.name, maxlength: 40, placeholder: '이름', 'aria-label': '기타 담당자 이름', oninput: e => { x.name = e.target.value; save(); } }),
+      line({ class: 'in', value: x.job, maxlength: 100, placeholder: '업무', 'aria-label': '기타 담당자 업무', oninput: e => { x.job = e.target.value; save(); } }),
       list.length > 1 ? h('button', { type: 'button', 'aria-label': (x.name || '빈 줄') + ' 빼기', onclick: () => { list.splice(i, 1); save(); draw(); } }, '빼기') : h('span', {}))),
-      h('button', { type: 'button', class: 'link', onclick: () => { list.push({ name: '', job: '' }); draw(); box.querySelectorAll('.er:last-of-type input')[0].focus(); } }, '사람 추가'));
+      h('button', { type: 'button', class: 'link', onclick: () => { list.push({ name: '', job: '' }); draw(); box.querySelectorAll('.er:last-of-type textarea')[0].focus(); } }, '사람 추가')); fitAll(); };
     draw();
     return h('div', { class: 'etc' }, h('b', {}, '기타'), box);
   };
-  const showWorks = () => works.replaceChildren(...people.map(p => p.n === '기타' ? etcBox(p) : h('label', { class: 'pw' }, p.n, h('input', { class: 'in', value: p.w, maxlength: 300, placeholder: '맡은 일', oninput: e => p.w = e.target.value }))));
+  const showWorks = () => (works.replaceChildren(...people.map(p => p.n === '기타' ? etcBox(p) : h('label', { class: 'pw' }, p.n, line({ class: 'in', value: p.w, maxlength: 300, placeholder: '맡은 일', oninput: e => p.w = e.target.value })))), fitAll());
   const el = h('div', {},
     h('div', { class: 'when' }, h('div', {}, inp('due', '날짜 (시작)', { type: 'date' })), h('div', {}, inp('end', '끝 날짜 (하루면 비움)', { type: 'date' }))), wd,
     h('div', { class: 'when' }, h('div', {}, inp('time', '시작 시간', { type: 'time' })), h('div', {}, inp('time2', '끝 시간', { type: 'time' }))),
     t.timeText && h('p', { style: 'margin:6px 0 0;font-size:14px;color:var(--gray)' }, '업무진행표에 적힌 시간: ' + t.timeText),
     inp('title', '내용'), inp('place', '장소'), inp('client', '계약처'),
-    h('label', { class: 'f', for: 'f-work' }, '업무내용'), f.work = h('textarea', { class: 'in', id: 'f-work', rows: 2, maxlength: 1000, placeholder: '예: 음향, 조명, 스케치' }, t.work),
+    h('label', { class: 'f', for: 'f-work' }, '업무내용'), f.work = h('textarea', { class: 'in grow', style: 'min-height:74px', id: 'f-work', rows: 2, maxlength: 1000, placeholder: '예: 음향, 조명, 스케치' }, t.work),
     h('p', { style: 'font-size:14px;color:var(--gray);margin:16px 0 5px' }, '담당자 (고르면 맡은 일을 적는 칸이 나옵니다. 기타는 이름도 적습니다)'),
     chips(() => people, v => { people = v; showWorks(); }), works,
-    h('label', { class: 'f', for: 'f-note' }, row ? '비고 (업무진행표에 보입니다)' : '메모와 첨부 (대표님과 이사님만 봅니다)'), f.note = h('textarea', { class: 'in', id: 'f-note', rows: row ? 2 : 4, maxlength: row ? 1000 : 4000 }, t.note), att && att.el);
+    h('label', { class: 'f', for: 'f-note' }, row ? '비고 (업무진행표에 보입니다)' : '메모와 첨부 (대표님과 이사님만 봅니다)'), f.note = h('textarea', { class: 'in grow', style: 'min-height:' + (row ? 74 : 122) + 'px', id: 'f-note', rows: row ? 2 : 4, maxlength: row ? 1000 : 4000 }, t.note), att && att.el);
   if (att) att.catchOn(el);
   f.due.oninput = f.end.oninput = showWd; showWd(); showWorks();
   return { el, att, get() {
@@ -848,7 +885,7 @@ function openTask(id) {
     t.scope === 'board' && h('p', { style: 'margin:8px 0 0;font-size:14px;color:var(--gray)' }, '저장하면 업무진행표의 같은 행도 바뀝니다. 메모와 첨부는 올라가지 않습니다.'),
     h('h2', {}, '둘이 나눈 말'),
     said,
-    h('form', { class: 'btns', style: 'margin-top:10px;flex-wrap:nowrap', onsubmit: async e => { e.preventDefault(); const text = cm.value.trim(); if (!text) return; cm.value = ''; const c = { by: ME, at: stamp(), text }; send('comment', { id, text }, { label: '댓글 ' + text.slice(0, 60), local: () => { const k = task(id); if (k) { k.comments = k.comments.concat(c); k[YOURS()] = ''; } } }); talk(); } }, cm = h('input', { class: 'in', 'aria-label': '댓글', placeholder: '댓글', maxlength: 1000 }), h('button', { class: 'btn' }, '남기기')),
+    h('form', { class: 'btns', style: 'margin-top:10px;flex-wrap:nowrap', onsubmit: async e => { e.preventDefault(); const text = cm.value.trim(); if (!text) return; cm.value = ''; fit(cm); const c = { by: ME, at: stamp(), text }; send('comment', { id, text }, { label: '댓글 ' + text.slice(0, 60), local: () => { const k = task(id); if (k) { k.comments = k.comments.concat(c); k[YOURS()] = ''; } } }); talk(); } }, cm = line( { class: 'in', 'aria-label': '댓글', placeholder: '댓글', maxlength: 1000 }), h('button', { class: 'btn' }, '남기기')),
     h('h2', {}, '공유'),
     h('p', { style: 'margin:0 0 10px;font-size:15px' }, { private: '지금은 대표님과 이사님만 볼 수 있습니다.', staff: '직원용 링크에도 보입니다. 메모·첨부·댓글은 보이지 않습니다.', board: '업무진행표에 등록돼 있습니다. 메모·첨부·댓글은 올라가지 않았습니다.' }[t.scope]),
     h('div', { class: 'btns' },
@@ -874,7 +911,7 @@ function openKakao() {
     const row = x => {
       let on, title, due;
       const e = h('div', { class: 'pick' }, on = h('input', { type: 'checkbox', checked: x.on, 'aria-label': '등록' }),
-        h('div', {}, title = h('input', { class: 'in', value: x.title, maxlength: 200, 'aria-label': '내용' }),
+        h('div', {}, title = line( { class: 'in', value: x.title, maxlength: 200, 'aria-label': '내용' }),
           h('div', { class: 'opts' }, chips(() => x.people, v => { x.people = v; on.checked = true; count(); }), due = h('input', { type: 'date', value: x.due, 'aria-label': '날짜' }), x.who && h('small', {}, x.who))));
       title.oninput = () => { on.checked = true; count(); }; on.onchange = () => count();
       e.get = () => on.checked && title.value.trim() ? { title: title.value.trim(), due: due.value, time: due.value === x.due ? x.time : '', people: x.people, note: '카톡' + (x.who ? ' (' + x.who + ')' : '') + '\n' + x.text } : null;
@@ -898,7 +935,7 @@ function openKakao() {
 
 let seg = $('#qOwner');
 function drawQuick() { const e = chips(() => qPeople, v => qPeople = v); seg.replaceWith(e); seg = e; }
-function clearQuick() { $('#q').value = ''; $('#add').classList.remove('has'); $('#qDue').value = ''; qDueTouched = false; qPeople = []; drawQuick(); }
+function clearQuick() { $('#q').value = ''; fit($('#q')); $('#add').classList.remove('has'); $('#qDue').value = ''; qDueTouched = false; qPeople = []; drawQuick(); }
 drawQuick();
 $('#q').addEventListener('input', () => { $('#add').classList.toggle('has', !!$('#q').value); if (!qDueTouched && S) $('#qDue').value = findDue($('#q').value, S.today); });
 $('#qDue').addEventListener('input', () => qDueTouched = true);
@@ -959,7 +996,7 @@ function openShortcut() {
 $('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); if (tab !== 'memo') lookPast(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushMemos(); else refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261217-4';
+const BUILD = '20261217-5';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {
