@@ -149,8 +149,10 @@ dialog::backdrop{background:rgba(14,59,41,.5)}
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
-// 개인 링크: 주소 뒤 #서버.열쇠  — 이 저장소에는 열쇠도 데이터도 없다
-const LINK = /^#([\w-]{20,200})\.([a-z0-9]{48})$/.exec(location.hash);
+// 개인 링크: 주소 뒤 #열쇠(12자) 또는 예전 형식 #서버.열쇠  — 이 저장소에는 열쇠도 데이터도 없다
+const SERVER = 'AKfycbxEkfiEpyNv-6yNIOSDj6Ne7bVQxIQZ29dEs3c_UhP--WvBjovnVWCzj5wPLPZfxEZHgA';
+const SHORT = /^#([a-z2-9]{12})$/.exec(location.hash);
+const LINK = SHORT ? [0, SERVER, SHORT[1]] : /^#([\w-]{20,200})\.([a-z0-9]{48})$/.exec(location.hash);
 let ME = '', OTHER = '';
 const NAME = { boss: '대표님', dir: '이사님' };
 const STAFF_OF = { boss: '장대표', dir: '이이사' };
@@ -801,7 +803,7 @@ $('#reload').addEventListener('click', refresh);
 $('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); lookPast(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261217-1';
+const BUILD = '20261217-2';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {
