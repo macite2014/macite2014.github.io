@@ -177,9 +177,9 @@ function toast(t) { const e = TOAST; ($('#dlg').open ? $('#dlg') : document.body
 function call(action, arg) {
   pending++;
   return (async () => {
-    let r;
+    let r; const body = JSON.stringify({ key: LINK[2], action, arg: arg || {} });
     try { // text/plain 으로 보내야 브라우저가 사전 확인 요청 없이 바로 보낸다
-      const x = await fetch('https://script.google.com/macros/s/' + LINK[1] + '/exec', { method: 'POST', body: JSON.stringify({ key: LINK[2], action, arg: arg || {} }), credentials: 'omit' });
+      const x = await fetch('https://script.google.com/macros/s/' + LINK[1] + '/exec', { method: 'POST', body, credentials: 'omit', keepalive: body.length < 60000 }); // 저장 중 앱을 닫아도 요청은 끝까지 간다
       r = await x.json();
     } catch (e) { throw new Error('서버에 연결하지 못했습니다'); }
     if (!r.ok) throw Object.assign(new Error(r.error), { said: true });
@@ -187,10 +187,64 @@ function call(action, arg) {
     return r.data;
   })().finally(() => pending--);
 }
-async function act(action, arg, msg) {
-  try { const r = await call(action, arg); if (!pending) { S = r; render(); } if (msg) toast(msg); return true; }
-  catch (e) { toast(String(e.message || e).replace(/^(Error|Exception): /, '')); refresh(); return false; }
+/* ── 저장: 화면에 먼저 반영하고 서버에는 차례대로 보낸다 ── */
+const fails = [], AGAIN = ['add', 'edit', 'remove', 'decide']; // 두 번 가도 결과가 같은 것만 자동으로 한 번 더 보낸다
+let chain = Promise.resolve(), writes = 0;
+function send(action, arg, o) { // o: { local: 화면 먼저 고치기, label: 실패 목록에 보일 이름, make: 보낼 내용 준비(첨부) }
+  o = o || {};
+  if (o.local) { o.local(); }
+  writes++; pending++; render();
+  const run = async () => {
+    let r, err;
+    try {
+      const body = o.make ? await o.make() : arg;
+      try { r = await call(action, body); }
+      catch (e) { if (e.said || !AGAIN.includes(action)) throw e; await new Promise(x => setTimeout(x, 1200)); r = await call(action, body); }
+    } catch (e) { err = e; }
+    writes--; pending--;
+    if (err) {
+      if (o.label) fails.push({ action, arg, o, why: err.message || String(err) });
+      toast((o.label ? '저장하지 못했습니다: ' + o.label : '') || String(err.message || err));
+      render(); refresh();
+      return false;
+    }
+    if (!pending) S = r;
+    render();
+    return r;
+  };
+  const p = chain.then(run);
+  chain = p.catch(() => {});
+  return p;
 }
+async function act(action, arg, msg) { const r = await send(action, arg); if (r && msg) toast(msg); return !!r; }
+const task = id => S.tasks.find(x => x.id === id);
+const MINE = () => ME === 'boss' ? 'ackBoss' : 'ackDir', YOURS = () => ME === 'boss' ? 'ackDir' : 'ackBoss';
+const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), x => 'abcdefghijklmnopqrstuvwxyz234567'[x & 31]).join('');
+const stamp = () => S.today + ' ' + z(new Date().getHours()) + ':' + z(new Date().getMinutes());
+function addTasks(items, share) {
+  items = items.map(it => Object.assign({ id: newId() }, it));
+  send('add', { items, share }, { label: items[0].title + (items.length > 1 ? ' 외 ' + (items.length - 1) + '건' : ''), local: () => items.forEach(it => {
+    if (!task(it.id)) S.tasks.push(Object.assign({ note: '', place: '', client: '', work: '', people: [], due: '', end: '', time: '', time2: '', by: ME, status: 'todo', star: '', scope: share || 'private', doneAt: '', comments: [], files: [], ackBoss: '', ackDir: '' }, it, { [MINE()]: 'x' }));
+  }) });
+  return items.map(x => x.id);
+}
+function editTask(id, patch) {
+  const t0 = task(id); if (!t0) return;
+  send('edit', { id, patch }, { label: t0.title, local: () => {
+    const t = task(id); if (!t) return;
+    const body = Object.keys(patch).some(k => !['ack', 'status', 'star', 'scope'].includes(k));
+    Object.assign(t, patch, { [MINE()]: 'x' }); delete t.ack;
+    if (body) t[YOURS()] = '';
+    if (patch.status) t.doneAt = patch.status === 'done' ? stamp() : '';
+    if ('time' in patch) t.timeText = '';
+  } });
+}
+function failBox() {
+  return fails.map(f => h('div', { class: 'box', role: 'alert' }, h('p', { class: 'q' }, '저장하지 못했습니다: ' + f.o.label), h('p', {}, f.why),
+    h('div', { class: 'btns' }, h('button', { class: 'btn p', onclick: () => { fails.splice(fails.indexOf(f), 1); send(f.action, f.arg, f.o); } }, '다시 저장'),
+      twice('버리기', '정말 버리기', () => { fails.splice(fails.indexOf(f), 1); render(); }))));
+}
+addEventListener('beforeunload', e => { if (writes || fails.length) e.preventDefault(); });
 async function refresh() {
   if (!LINK || pending) return;
   try { const r = await call('load'); if (!pending) { S = r; render(); } }
@@ -266,7 +320,7 @@ function taskRow(t, fresh) {
   const theirs = t[ME === 'boss' ? 'ackDir' : 'ackBoss'];
   return h('div', { class: 'item' + (done ? ' done' : '') + (fresh ? ' new' : '') },
     !ro && h('button', { class: 'chk', role: 'checkbox', 'aria-checked': String(done), 'aria-label': t.title + ' 완료', onclick: () => {
-      t.status = done ? 'todo' : 'done'; render(); act('edit', { id: t.id, patch: { status: t.status, ack: true } }, done ? '다시 할 일로 돌렸습니다' : '완료했습니다');
+      editTask(t.id, { status: done ? 'todo' : 'done', ack: true });
     } }),
     h(ro ? 'div' : 'button', { class: 'body', onclick: ro ? null : () => openTask(t.id) },
       h('span', { class: 't' }, (t.star ? '★ ' : '') + t.title),
@@ -281,7 +335,7 @@ function taskRow(t, fresh) {
         !ro && !done && !theirs && h('span', {}, NAME[OTHER] + ' 확인 전'),
         t.files && t.files.length > 0 && h('span', {}, '첨부 ' + t.files.length),
         last && h('span', {}, NAME[last.by] + ': ' + last.text.slice(0, 40)))),
-    fresh && h('button', { class: 'ack', onclick: () => { t[ME === 'boss' ? 'ackBoss' : 'ackDir'] = 'x'; render(); act('edit', { id: t.id, patch: { ack: true } }); } }, '확인'));
+    fresh && h('button', { class: 'ack', onclick: () => editTask(t.id, { ack: true }) }, '확인'));
 }
 function tasksView() {
   const ro = ME === 'staff', T = S.today, sun = plus(T, (7 - (toD(T).getDay() || 7)));
@@ -293,6 +347,7 @@ function tasksView() {
   ].filter(x => x[1].length);
   const done = S.tasks.filter(t => t.status === 'done').sort((a, b) => b.doneAt.localeCompare(a.doneAt)).slice(0, 40);
   return h('section', {},
+    failBox(),
     !open.length && h('p', { class: 'empty' }, ro ? '공유된 업무가 없습니다.' : '남은 업무가 없습니다. 위 칸에 적거나 카톡 대화를 붙여넣어 등록하세요.'),
     g.map(([t, a, f]) => [h('h2', {}, t, h('small', {}, a.length + '건')), a.map(x => taskRow(x, f))]),
     done.length && h('details', { style: 'margin-top:24px', 'data-k': 'done' }, h('summary', {}, '끝낸 업무 ' + done.length + '건'), done.map(x => taskRow(x))));
@@ -369,7 +424,7 @@ function render() {
   if (ME === 'staff') $('#sync').textContent = '보기 전용';
   else {
     const old = S.lastSync && (Date.now() - new Date(S.lastSync.replace(' ', 'T') + ':00+09:00')) / 6e4 > 60;
-    $('#sync').textContent = !S.lastSync ? '캘린더 연결 전' : S.mode === 'preview' ? '동기화 시작 전' : '캘린더 ' + (S.lastSync.slice(0, 10) === S.today ? S.lastSync.slice(11) : S.lastSync.slice(5)) + (old ? ' (맥 확인)' : '');
+    $('#sync').textContent = writes ? '저장 중' : fails.length ? '저장 안 된 것 ' + fails.length + '건' : !S.lastSync ? '캘린더 연결 전' : S.mode === 'preview' ? '동기화 시작 전' : '캘린더 ' + (S.lastSync.slice(0, 10) === S.today ? S.lastSync.slice(11) : S.lastSync.slice(5)) + (old ? ' (맥 확인)' : '');
   }
 }
 
@@ -399,7 +454,10 @@ function thumbOf(f) {
     i.src = u;
   });
 }
-const sendFile = async (taskId, f) => { S = await call('attach', { taskId, name: f.name || '붙여넣은 이미지.png', mime: f.type, data: await b64(f), thumb: await thumbOf(f) }); };
+const sendFile = (taskId, f) => { const name = f.name || '붙여넣은 이미지.png'; return send('attach', null, { label: '첨부 ' + name,
+  local: () => { const t = task(taskId); if (t) t.files = (t.files || []).concat({ id: '', kind: 'file', name, size: f.size, mime: f.type }); },
+  make: async () => ({ taskId, name, mime: f.type, data: await b64(f), thumb: await thumbOf(f) }) }); };
+const sendLink = (taskId, url) => send('link', { taskId, url }, { label: '링크 ' + url.slice(0, 60), local: () => { const t = task(taskId); if (t) t.files = (t.files || []).concat({ id: '', kind: 'link', name: '', url }); } });
 async function openFile(x, btn) {
   btn.disabled = true; toast('파일을 여는 중입니다');
   try {
@@ -422,29 +480,28 @@ function attachBox(t) {
     const ty = x.kind === 'link' ? '링크' : (x.name.split('.').pop() || '파일').slice(0, 4).toUpperCase(), th = x.thumb || thumbs[x.id];
     const label = [th ? h('img', { src: th, alt: '' }) : h('span', { class: 'ty' }, ty), h('span', { style: 'min-width:0' }, h('b', {}, x.name || x.url), h('small', {}, x.kind === 'link' ? (x.name ? x.url.slice(0, 60) : '링크') : size(x.size)))];
     return h('div', { class: 'file' },
-      x.kind === 'link' ? h('a', { class: 'open', href: /^https?:/i.test(x.url) ? x.url : null, target: '_blank', rel: 'noopener noreferrer' }, label) : t.id ? h('button', { type: 'button', class: 'open', onclick: e => openFile(x, e.currentTarget) }, label) : h('span', { class: 'open' }, label),
-      drop(x));
+      x.kind === 'link' ? h('a', { class: 'open', href: /^https?:/i.test(x.url) ? x.url : null, target: '_blank', rel: 'noopener noreferrer' }, label) : x.id ? h('button', { type: 'button', class: 'open', onclick: e => openFile(x, e.currentTarget) }, label) : h('span', { class: 'open' }, label),
+      t.id && !x.id ? h('span', { class: 'x', style: 'display:flex;align-items:center' }, '저장 중') : drop(x));
   }));
   const drop = x => { let armed = 0; const b = h('button', { type: 'button', class: 'x', 'aria-label': (x.name || x.url) + ' 빼기', onclick: async () => {
     if (!t.id) { wait.splice(wait.indexOf(x), 1); return draw(); }
     if (!armed) { armed = 1; b.textContent = '정말 삭제'; setTimeout(() => { armed = 0; b.textContent = '삭제'; }, 4000); return; }
-    b.disabled = true; await act('detach', { id: x.id }, '첨부를 삭제했습니다'); draw();
+    const p = send('detach', { id: x.id }, { label: '첨부 삭제 ' + (x.name || x.url), local: () => { const k = task(t.id); if (k) k.files = k.files.filter(y => y.id !== x.id); } });
+    draw(); p.then(draw);
   } }, t.id ? '삭제' : '빼기'); return b; };
   const add = async files => {
     for (const f of [...files]) {
       if (f.size > MAX) { toast(f.name + ': 10MB가 넘습니다. 드라이브 등에 올리고 링크로 넣어 주세요.'); continue; }
       if (!f.size) { toast(f.name + ': 빈 파일입니다'); continue; }
       if (!t.id) { wait.push({ kind: 'file', name: f.name || '붙여넣은 이미지.png', size: f.size, f, thumb: await thumbOf(f) }); draw(); continue; }
-      state.textContent = '올리는 중: ' + f.name;
-      try { await sendFile(t.id, f); render(); } catch (e) { toast('올리지 못했습니다: ' + (e.message || e)); }
-      state.textContent = ''; loadThumbs();
+      const p = sendFile(t.id, f); draw(); p.then(loadThumbs);
     }
   };
   const addLink = async () => {
     let v = url.value.trim(); if (!v) return url.focus();
     if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
     if (!/^https?:\/\/[^\s<>"]+\.[^\s<>"]+$/i.test(v)) return toast('링크 주소를 확인해 주세요');
-    if (!t.id) wait.push({ kind: 'link', name: '', url: v }); else if (!await act('link', { taskId: t.id, url: v }, '링크를 넣었습니다')) return;
+    if (!t.id) wait.push({ kind: 'link', name: '', url: v }); else sendLink(t.id, v).then(draw);
     url.value = ''; draw();
   };
   const loadThumbs = () => { draw(); if (t.id && now().some(x => /^image\//.test(x.mime) && !thumbs[x.id])) call('thumbs', { taskId: t.id }).then(a => { a.forEach(x => { if (/^data:image\/jpeg;base64,/.test(x.thumb)) thumbs[x.id] = x.thumb; }); draw(); }, () => {}); };
@@ -508,39 +565,34 @@ function openNew(init) {
     radio('board', '업무진행표에 등록', '직원과 표 링크를 가진 사람이 봅니다. 동기화를 시작했다면 MA 캘린더에도 들어갑니다. 메모와 첨부는 올라가지 않습니다.'),
     h('div', { class: 'btns', style: 'margin-top:12px' }, h('button', { class: 'btn p', onclick: async e => {
       let v; try { v = form.get(); if (share === 'board' && !v.due) throw new Error('업무진행표에 등록하려면 날짜가 필요합니다'); } catch (x) { return toast(x.message); }
-      e.target.disabled = true;
       await form.att.pendingLink();
-      try { S = await call('add', { items: [v], share }); } catch (x) { e.target.disabled = false; return toast(String(x.message || x)); }
-      const id = S.added[0], fail = [];
-      for (const [i, w] of form.att.wait.entries()) { // 업무는 이미 등록됐으므로, 첨부가 실패해도 업무는 남는다
-        form.att.state.textContent = '첨부 올리는 중 ' + (i + 1) + '/' + form.att.wait.length;
-        try { if (w.f) await sendFile(id, w.f); else S = await call('link', { taskId: id, url: w.url }); } catch (x) { fail.push(w.name || w.url); }
-      }
-      render(); clearQuick();
-      if (fail.length) { openTask(id); toast('업무는 등록했지만 첨부 ' + fail.length + '개를 올리지 못했습니다: ' + fail.join(', ')); }
-      else { $('#dlg').close(); toast('등록했습니다'); }
+      const [id] = addTasks([v], share === 'private' ? '' : share);
+      form.att.wait.forEach(w => w.f ? sendFile(id, w.f) : sendLink(id, w.url));
+      $('#dlg').close(); clearQuick();
     } }, '등록')));
 }
 function openTask(id) {
   const t = S.tasks.find(x => x.id === id); if (!t) return;
-  if (unacked(t)) { t[ME === 'boss' ? 'ackBoss' : 'ackDir'] = 'x'; act('edit', { id, patch: { ack: true } }); }
-  const form = taskForm(t); let stat, star, cm;
+  if (unacked(t)) editTask(id, { ack: true });
+  const form = taskForm(t), start = JSON.parse(JSON.stringify(t)); let stat, star, cm;
   const reopen = ok => { if (ok) openTask(id); };
+  const said = h('div', {}), talk = () => said.replaceChildren(...((task(id) || t).comments).map(c => h('div', { class: 'cm' }, h('small', {}, NAME[c.by] + ' ' + c.at.slice(5)), c.text)));
+  talk();
   openDlg('업무', form.el,
     h('label', { class: 'f', for: 'es' }, '상태'), stat = h('select', { class: 'in', id: 'es' }, [['todo', '할 일'], ['doing', '진행 중'], ['done', '완료']].map(([v, l]) => h('option', { value: v, selected: t.status === v }, l))),
     h('label', { style: 'display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px' }, star = h('input', { type: 'checkbox', checked: !!t.star, style: 'width:22px;height:22px;accent-color:var(--mid)' }), '중요 표시'),
     h('div', { class: 'btns', style: 'margin-top:8px' }, h('button', { class: 'btn p', onclick: async e => {
       let now; try { now = form.get(); } catch (x) { return toast(x.message); }
-      e.target.disabled = true;
+      const was = start;
       Object.assign(now, { status: stat.value, star: star.checked ? '1' : '' });
       const patch = { ack: true };
-      Object.keys(now).forEach(k => { if (JSON.stringify(now[k]) !== JSON.stringify(t[k])) patch[k] = now[k]; }); // 바꾼 칸만 보낸다
-      if (await act('edit', { id, patch }, '저장했습니다')) $('#dlg').close(); else e.target.disabled = false;
+      Object.keys(now).forEach(k => { if (JSON.stringify(now[k]) !== JSON.stringify(was[k])) patch[k] = now[k]; }); // 바꾼 칸만 보낸다
+      editTask(id, patch); $('#dlg').close();
     } }, '저장')),
     t.scope === 'board' && h('p', { style: 'margin:8px 0 0;font-size:14px;color:var(--gray)' }, '저장하면 업무진행표의 같은 행도 바뀝니다. 메모와 첨부는 올라가지 않습니다.'),
     h('h2', {}, '둘이 나눈 말'),
-    t.comments.map(c => h('div', { class: 'cm' }, h('small', {}, NAME[c.by] + ' ' + c.at.slice(5)), c.text)),
-    h('form', { class: 'btns', style: 'margin-top:10px;flex-wrap:nowrap', onsubmit: async e => { e.preventDefault(); if (cm.value.trim()) reopen(await act('comment', { id, text: cm.value })); } }, cm = h('input', { class: 'in', 'aria-label': '댓글', placeholder: '댓글', maxlength: 1000 }), h('button', { class: 'btn' }, '남기기')),
+    said,
+    h('form', { class: 'btns', style: 'margin-top:10px;flex-wrap:nowrap', onsubmit: async e => { e.preventDefault(); const text = cm.value.trim(); if (!text) return; cm.value = ''; const c = { by: ME, at: stamp(), text }; send('comment', { id, text }, { label: '댓글 ' + text.slice(0, 60), local: () => { const k = task(id); if (k) { k.comments = k.comments.concat(c); k[YOURS()] = ''; } } }); talk(); } }, cm = h('input', { class: 'in', 'aria-label': '댓글', placeholder: '댓글', maxlength: 1000 }), h('button', { class: 'btn' }, '남기기')),
     h('h2', {}, '공유'),
     h('p', { style: 'margin:0 0 10px;font-size:15px' }, { private: '지금은 대표님과 이사님만 볼 수 있습니다.', staff: '직원용 링크에도 보입니다. 메모·첨부·댓글은 보이지 않습니다.', board: '업무진행표에 등록돼 있습니다. 메모·첨부·댓글은 올라가지 않았습니다.' }[t.scope]),
     h('div', { class: 'btns' },
@@ -549,7 +601,7 @@ function openTask(id) {
       t.scope !== 'board' && twice('업무진행표에 등록', '직원과 표 링크를 가진 사람이 봅니다. 등록', async () => reopen(await act('toBoard', { id }, '업무진행표에 등록했습니다'))),
       h('button', { class: 'btn', onclick: () => copyText([
         t.due && range({ start: t.due, end: lastDay(t) }) + (clock(t) ? ' ' + clock(t) : ''), t.title, t.place && '장소: ' + t.place, t.client && '계약처: ' + t.client, t.work && '업무: ' + t.work, t.people.length && '담당: ' + who(t.people)].filter(Boolean).join('\n')) }, '카톡용으로 복사'),
-      twice('삭제', t.scope === 'board' ? '앱에서만 삭제 (표의 행은 남음)' : '첨부까지 삭제', async () => { if (await act('remove', { id }, '삭제했습니다')) $('#dlg').close(); })));
+      twice('삭제', t.scope === 'board' ? '앱에서만 삭제 (표의 행은 남음)' : '첨부까지 삭제', async () => { send('remove', { id }, { label: '삭제 ' + t.title, local: () => { S.tasks = S.tasks.filter(x => x.id !== id); } }); $('#dlg').close(); })));
 }
 function twice(a, b, fn) { let armed = 0; const e = h('button', { class: 'btn', onclick: () => { if (!armed) { armed = 1; e.textContent = b; e.classList.add('p'); setTimeout(() => { armed = 0; e.textContent = a; e.classList.remove('p'); }, 5000); } else { e.disabled = true; Promise.resolve(fn()).then(() => e.disabled = false); } } }, a); return e; }
 function copyText(t) {
@@ -573,7 +625,7 @@ function openKakao() {
       return e;
     };
     const yes = a.filter(x => x.maybe).map(row), no = a.filter(x => !x.maybe).map(row), all = yes.concat(no);
-    const go = h('button', { class: 'btn p', onclick: async () => { const items = all.map(e => e.get()).filter(Boolean); go.disabled = true; let ok = true; for (let i = 0; ok && i < items.length; i += 50) ok = await act('add', { items: items.slice(i, i + 50) }); if (ok) { $('#dlg').close(); toast(items.length + '건 등록했습니다'); } else go.disabled = false; } });
+    const go = h('button', { class: 'btn p', onclick: async () => { const items = all.map(e => e.get()).filter(Boolean); for (let i = 0; i < items.length; i += 50) addTasks(items.slice(i, i + 50)); $('#dlg').close(); } });
     const count = () => { const n = all.filter(e => e.get()).length; go.textContent = n + '건 등록'; go.disabled = !n; };
     res.replaceChildren(h('h2', {}, '업무로 보이는 말', h('small', {}, yes.length + '건')), ...(yes.length ? yes : [h('p', { class: 'empty' }, '업무로 보이는 말이 없습니다. 아래에서 직접 골라 주세요.')]),
       no.length ? h('details', {}, h('summary', {}, '나머지 대화 ' + no.length + '건'), no) : '',
@@ -596,11 +648,9 @@ $('#q').addEventListener('input', () => { $('#add').classList.toggle('has', !!$(
 $('#qDue').addEventListener('input', () => qDueTouched = true);
 $('#add').addEventListener('submit', async e => {
   e.preventDefault();
-  const v = $('#q').value.trim(), b = $('#add .go'); if (!v || b.disabled) return;
-  b.disabled = true;
+  const v = $('#q').value.trim(); if (!v || !S) return;
   const due = $('#qDue').value;
-  if (await act('add', { items: [{ title: v, due, time: due ? findTime(v) : '', people: qPeople }] }, '등록했습니다')) clearQuick();
-  b.disabled = false;
+  addTasks([{ title: v, due, time: due ? findTime(v) : '', people: qPeople }]); clearQuick();
 });
 $('#full').addEventListener('click', () => { if (S) { const v = $('#q').value.trim(), due = $('#qDue').value; openNew({ title: v, due, time: due ? findTime(v) : '', people: qPeople }); } });
 $('#kakao').addEventListener('click', () => S && openKakao());
