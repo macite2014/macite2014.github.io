@@ -395,6 +395,7 @@ function schedView() {
   const T = S.today, days = {};
   S.sched.filter(e => e.end >= T).forEach(e => { const k = e.start < T ? T : e.start; (days[k] = days[k] || []).push(e); });
   const keys = Object.keys(days).sort();
+  keys.forEach(k => days[k].sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''))); // 시간 없는 종일 일정 먼저
   return h('section', {},
     h('h2', {}, '업무진행표 일정', h('small', {}, '앞으로 ' + keys.reduce((n, k) => n + days[k].length, 0) + '건' + (ME === 'staff' ? '' : ' · 누르면 수정'))),
     !keys.length && h('p', { class: 'empty' }, '앞으로 잡힌 일정이 없습니다.'),
