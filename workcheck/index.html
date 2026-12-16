@@ -64,6 +64,13 @@ section>h2:first-child,.col>h2:first-child{margin-top:0}
 .ev+.ev{margin-top:12px}
 button.ev{display:block;width:calc(100% + 16px);margin-inline:-8px;padding:6px 8px;border-radius:6px;text-align:left;min-height:44px}
 button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button.ev b{text-decoration:underline;text-decoration-color:#A9B8B0;text-underline-offset:4px}
+.evw{display:flex;gap:12px;align-items:flex-start}.evw+.evw{margin-top:6px}.evw .ev{flex:1;min-width:0;margin-top:0!important}.evw .chk{margin-top:9px;width:26px;height:26px}.evw div.ev{padding:6px 0}
+.day .item{border:0;padding:6px 0 2px}
+.isdone .ev b{color:var(--gray);font-weight:400}
+#find{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:14px 20px 0}
+#find input{flex:1 1 280px;max-width:460px}
+#find .chips button small{color:var(--gray);margin-left:5px;font-size:13px}#find .chips button[aria-pressed=true] small{color:#C6D8CE}
+@media(max-width:430px){#find .chips button{padding:0 8px;font-size:14px}#find .chips button small{margin-left:3px}.day{grid-template-columns:54px 1fr}}
 .ev b{font-weight:500;font-size:16px}.ev p{margin:1px 0 0;font-size:14px;color:var(--gray)}
 .ev .warn{color:var(--ink);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -135,6 +142,7 @@ dialog::backdrop{background:rgba(14,59,41,.5)}
   </form>
 </div></header>
 <nav id="nav" hidden><div class="wrap" role="tablist"></div></nav>
+<div class="wrap" id="find" hidden><input class="in" id="fq" type="search" maxlength="100" autocomplete="off" placeholder="업무·일정 찾기 (행사명, 장소, 계약처, 이름)" aria-label="업무와 일정 찾기"><span class="chips" id="fwho" role="group" aria-label="사람별로 보기"></span></div>
 <main class="wrap" id="main"><p class="empty">불러오는 중입니다.</p></main>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -196,7 +204,7 @@ function call(action, arg) {
   })().finally(() => pending--);
 }
 /* ── 저장: 화면에 먼저 반영하고 서버에는 차례대로 보낸다 ── */
-const fails = [], AGAIN = ['add', 'edit', 'remove', 'decide']; // 두 번 가도 결과가 같은 것만 자동으로 한 번 더 보낸다
+const fails = [], AGAIN = ['add', 'edit', 'remove', 'decide', 'doneRow']; // 두 번 가도 결과가 같은 것만 자동으로 한 번 더 보낸다
 let chain = Promise.resolve(), writes = 0;
 function send(action, arg, o) { // o: { local: 화면 먼저 고치기, label: 실패 목록에 보일 이름, make: 보낼 내용 준비(첨부) }
   o = o || {};
@@ -320,6 +328,41 @@ function parseKakao(text, today) {
   }).filter(Boolean);
 }
 
+/* ── 찾기: 낱말과 사람으로 업무·일정을 함께 거른다 ── */
+const F = { q: '', who: '', past: null, more: 0, key: '', busy: false };
+const finding = () => !!(F.q.trim() || F.who);
+const peopleOf = x => x.people && Array.isArray(x.people) ? x.people : x.staff || [];
+const hasWho = (x, n) => x.calOnly ? n === '장대표' : peopleOf(x).some(p => p.n === n); // 캘린더 개인 일정은 대표님 것
+function hasText(x) {
+  const ws = F.q.toLowerCase().split(/\s+/).filter(Boolean); if (!ws.length) return true;
+  const t = [x.title, x.place, x.client, x.work, x.note, x.memo, x.date].concat(peopleOf(x).map(p => p.n + ' ' + p.w), (x.comments || []).map(c => c.text), (x.files || []).map(f => f.name)).join(' ').toLowerCase(), tight = t.replace(/\s/g, '');
+  return ws.every(w => t.includes(w) || tight.includes(w));
+}
+const hit = x => hasText(x) && (!F.who || hasWho(x, F.who));
+const calRows = () => (S.personal || []).map(e => Object.assign({ calOnly: true, time: e.t0 ? e.t0 + (e.t1 && e.t1 !== e.t0 ? '~' + e.t1 : '') : '' }, e));
+function drawFind() {
+  $('#find').hidden = tab === 'review';
+  const names = STAFF.concat([...new Set(S.sched.flatMap(e => (e.staff || []).map(p => p.n)))].filter(n => !STAFF.includes(n)));
+  const live = S.tasks.filter(t => t.status !== 'done' && t.scope !== 'board').concat(S.sched.filter(e => e.end >= S.today && !e.doneAt), calRows().filter(e => !e.doneAt)).filter(hasText);
+  const b = (n, label, c) => h('button', { type: 'button', 'aria-pressed': String(F.who === n), onclick: () => { F.who = n; render(); lookPast(); } }, label, h('small', {}, String(c)));
+  $('#fwho').replaceChildren(b('', '전체', live.length), ...names.map(n => b(n, n, live.filter(x => hasWho(x, n)).length)));
+}
+let pastT = 0;
+function lookPast(now) { // 화면에 없는 지난 일정은 서버에서 찾는다
+  clearTimeout(pastT);
+  const key = F.q.trim() + '|' + F.who;
+  if (!F.who && F.q.trim().length < 2) { F.past = null; F.key = ''; F.busy = false; return render(); }
+  if (key === F.key && !now) return;
+  F.key = key; F.busy = true; if (!now) F.past = null; render();
+  pastT = setTimeout(async () => {
+    try { const r = await call('past', { q: F.q.trim(), who: F.who }); if (F.key === key) { F.past = r.past; F.more = r.more; } }
+    catch (e) { if (F.key === key) { F.key = ''; toast('지난 일정을 찾지 못했습니다. 다시 시도해 주세요.'); } }
+    if (key === F.key || !F.key) F.busy = false;
+    render();
+  }, now ? 0 : 500);
+}
+const rowAt = at => S.sched.concat(S.undated || [], F.past || []).find(y => at.uid ? false : y.tabYear === at.tabYear && y.rowNo === at.rowNo && y.rowKey === at.rowKey);
+
 /* ── 업무 목록 ── */
 const unacked = t => t.status !== 'done' && !t[ME === 'boss' ? 'ackBoss' : 'ackDir'];
 function taskRow(t, fresh) {
@@ -348,33 +391,48 @@ function taskRow(t, fresh) {
 function tasksView() {
   const ro = ME === 'staff', T = S.today, sun = plus(T, (7 - (toD(T).getDay() || 7)));
   const byDue = (a, b) => (b.star || '').localeCompare(a.star || '') || (a.due || '9').localeCompare(b.due || '9') || (a.time || '99').localeCompare(b.time || '99');
-  const open = S.tasks.filter(t => t.status !== 'done').sort(byDue), fresh = ro ? [] : open.filter(unacked), rest = open.filter(t => !fresh.includes(t));
+  const open = S.tasks.filter(t => t.status !== 'done' && hit(t)).sort(byDue), fresh = ro ? [] : open.filter(unacked), rest = open.filter(t => !fresh.includes(t));
   const g = [
     ['확인 안 한 업무', fresh, 1], ['날짜 지남', rest.filter(t => t.due && lastDay(t) < T)], ['오늘', rest.filter(t => t.due && t.due <= T && lastDay(t) >= T)],
     ['이번 주', rest.filter(t => t.due > T && t.due <= sun)], ['다음 주부터', rest.filter(t => t.due > sun)], ['날짜 없음', rest.filter(t => !t.due)],
   ].filter(x => x[1].length);
-  const done = S.tasks.filter(t => t.status === 'done').sort((a, b) => b.doneAt.localeCompare(a.doneAt)).slice(0, 40);
+  const done = S.tasks.filter(t => t.status === 'done' && hit(t)).sort((a, b) => b.doneAt.localeCompare(a.doneAt)).slice(0, 40);
   return h('section', {},
     failBox(),
-    !open.length && h('p', { class: 'empty' }, ro ? '공유된 업무가 없습니다.' : '남은 업무가 없습니다. 위 칸에 적거나 카톡 대화를 붙여넣어 등록하세요.'),
+    !open.length && h('p', { class: 'empty' }, finding() ? '찾는 업무가 없습니다.' : ro ? '공유된 업무가 없습니다.' : '남은 업무가 없습니다. 위 칸에 적거나 카톡 대화를 붙여넣어 등록하세요.'),
     g.map(([t, a, f]) => [h('h2', {}, t, h('small', {}, a.length + '건')), a.map(x => taskRow(x, f))]),
-    done.length && h('details', { style: 'margin-top:24px', 'data-k': 'done' }, h('summary', {}, '끝낸 업무 ' + done.length + '건'), done.map(x => taskRow(x))));
+    done.length && h('details', { style: 'margin-top:24px', 'data-k': 'done', open: finding() }, h('summary', {}, '끝낸 업무 ' + done.length + '건'), done.map(x => taskRow(x))));
 }
 
 /* ── 일정 ── */
 let part = 'work';
-function evRow(e) {
-  if (e.calOnly) return h('div', { class: 'ev' }, h('b', {}, e.title), h('p', {}, [e.end > e.start ? range(e) : '', e.time, e.place].filter(Boolean).join(' · ')), h('p', {}, 'MA 캘린더에만 있음 · 대표님만 봅니다'));
-  const inner = [h('b', {}, e.title), h('p', {}, [e.start ? (e.end > e.start ? range(e) : '') : e.date || '날짜 미정', e.time, e.place].filter(Boolean).join(' · ')),
+function evRow(e, dated) { // dated: 날짜별로 묶지 않은 목록에서는 날짜도 적는다
+  const t = boardTask(e), ro = ME === 'staff' || e.calOnly;
+  const when = e.start ? (e.end > e.start ? range(e) : dated ? (e.start.slice(0, 4) !== S.today.slice(0, 4) ? e.start.slice(0, 4) + '년 ' : '') + day(e.start) : '') : e.date || '날짜 미정';
+  const inner = [h('b', {}, e.title), h('p', {}, [when, e.time, e.place].filter(Boolean).join(' · ')),
     (e.work || e.client) && h('p', {}, [e.client, e.work].filter(Boolean).join(' · ')),
+    e.calOnly && h('p', {}, 'MA 캘린더에만 있음 · 대표님만 봅니다'),
     e.personal && ME !== 'staff' && h('p', {}, '업무진행표에 올라가 있음'),
     e.staff && e.staff.length > 0 && h('p', {}, who(e.staff)), e.memo && h('p', {}, '비고: ' + e.memo),
-    e.warn && h('p', { class: 'warn' }, '날짜 확인: ' + e.warn), e.busy && h('p', {}, '저장 중')];
-  return ME === 'staff' ? h('div', { class: 'ev' }, inner) : h('button', { type: 'button', class: 'ev', title: '일정 수정', onclick: () => openRow(e) }, inner);
+    e.warn && !e.doneAt && h('p', { class: 'warn' }, '날짜 확인: ' + e.warn), e.busy && h('p', {}, '저장 중')];
+  const can = ME !== 'staff' && (!e.calOnly || e.uid);
+  return h('div', { class: 'evw' + (e.doneAt ? ' isdone' : '') },
+    can && h('button', { type: 'button', class: 'chk', role: 'checkbox', 'aria-checked': String(!!e.doneAt), 'aria-label': e.title + ' 처리', title: e.doneAt ? '처리 취소' : '처리 완료로 옮기기', onclick: () => toggleRow(e, t) }),
+    ro ? h('div', { class: 'ev' }, inner) : h('button', { type: 'button', class: 'ev', title: '일정 수정', onclick: () => openRow(e) }, inner));
+}
+const boardTask = e => e.id && S.tasks.find(x => x.scope === 'board' && x.boardId === e.id);
+function toggleRow(e, t) {
+  const on = !e.doneAt;
+  if (e.busy) return toast('앞서 고친 내용을 저장하는 중입니다. 잠시 뒤에 눌러 주세요.');
+  const at = { id: e.id, uid: e.uid, tabYear: e.tabYear, rowNo: e.rowNo, rowKey: e.rowKey };
+  const mark = () => { const x = e.uid ? S.personal.find(y => y.uid === e.uid) : rowAt(at); if (x) Object.assign(x, { doneAt: on ? stamp() : '', doneBy: on ? ME : '' }); };
+  if (t) { mark(); editTask(t.id, { status: on ? 'done' : 'todo', ack: true }); }
+  else send('doneRow', Object.assign({ on }, at), { label: (on ? '처리 ' : '처리 취소 ') + e.title, local: mark });
+  toast(on ? '처리업무로 옮겼습니다' : '처리를 취소했습니다');
 }
 /* 업무진행표 일정 수정. 앱에서 올린 일정이면 메모·첨부가 있는 업무 창을 연다 */
 function openRow(e) {
-  const t = e.id && S.tasks.find(x => x.scope === 'board' && x.boardId === e.id);
+  const t = boardTask(e);
   if (t) return openTask(t.id);
   if (e.busy) return toast('앞서 고친 내용을 저장하는 중입니다. 잠시 뒤에 눌러 주세요.');
   const was = { title: e.title, due: e.start || '', end: e.end > e.start ? e.end : '', time: e.t0, time2: e.t1, timeText: e.t0 ? '' : e.time, place: e.place, client: e.client, work: e.work, people: e.staff || [], note: e.memo || '' };
@@ -396,32 +454,49 @@ function openRow(e) {
       if ('due' in patch && !patch.due) return toast('날짜는 비울 수 없습니다');
       const at = { id: e.id, tabYear: e.tabYear, rowNo: e.rowNo, rowKey: e.rowKey };
       send('editRow', Object.assign({ patch }, at), { label: '일정 ' + e.title, local: () => {
-        const x = S.sched.concat(S.undated || []).find(y => y.tabYear === at.tabYear && y.rowNo === at.rowNo && y.rowKey === at.rowKey); if (!x) return;
+        const x = rowAt(at); if (!x) return;
         const timed = 'time' in patch || 'time2' in patch;
         Object.assign(x, { title: now.title, place: now.place, client: now.client, work: now.work, staff: now.people, people: who(now.people), memo: now.note, personal: kind === 'p', busy: true });
         if (timed) Object.assign(x, { t0: now.time, t1: now.time2, time: now.time ? now.time + (now.time2 ? '~' + now.time2 : '') : '' });
         if (now.due) { Object.assign(x, { start: now.due, end: now.end || now.due, warn: '' }); if (S.undated.includes(x)) { S.undated = S.undated.filter(y => y !== x); S.sched.push(x); } }
-      } });
+      } }).then(ok => { if (ok && F.past) lookPast(true); });
     } }, '저장'), h('button', { class: 'btn', onclick: () => $('#dlg').close() }, '취소'),
       e.linked && twice('업무진행표에서 빼기', '표에서만 빼기 (캘린더에는 남음)', () => { send('hideRow', { id: e.id }, { label: '표에서 빼기 ' + e.title, local: () => { S.sched = S.sched.filter(x => x.id !== e.id); } }); $('#dlg').close(); })));
 }
+function doneList() {
+  const rows = S.sched.concat(S.undated || [], calRows()).filter(e => e.doneAt && hit(e)), shown = new Set(rows.map(e => e.id).filter(Boolean));
+  return rows.map(e => ({ at: e.doneAt, by: e.doneBy, kind: e.personal || e.calOnly ? '개인일정' : '업무일정', el: () => evRow(e, true) }))
+    .concat(S.tasks.filter(t => t.status === 'done' && hit(t) && !(t.boardId && shown.has(t.boardId)) && t.doneAt >= plus(S.today, -60)).map(t => ({ at: t.doneAt, kind: '업무', el: () => taskRow(t) })))
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
 function schedView() {
-  const T = S.today, days = {}, soon = S.sched.filter(e => e.end >= T);
-  const own = soon.filter(e => e.personal).concat((S.personal || []).map(e => Object.assign({ calOnly: true, time: e.t0 ? e.t0 + (e.t1 && e.t1 !== e.t0 ? '~' + e.t1 : '') : '' }, e)));
-  const work = soon.filter(e => !e.personal), mine = part === 'own' && ME !== 'staff';
+  const T = S.today, ro = ME === 'staff', all = S.sched.filter(e => !e.doneAt && hit(e));
+  const cal = calRows().filter(e => !e.doneAt && hit(e));
+  const work = all.filter(e => !e.personal && e.end >= T), own = all.filter(e => e.personal && e.end >= T).concat(cal), done = doneList();
+  if (ro && part === 'own') part = 'work';
+  const mine = part === 'own', days = {};
   (mine ? own : work).forEach(e => { const k = e.start < T ? T : e.start; (days[k] = days[k] || []).push(e); });
-  const undated = (S.undated || []).filter(e => !!e.personal === mine);
-  const pick = (k, t, n) => h('button', { type: 'button', 'aria-pressed': String(part === k), onclick: () => { part = k; render(); } }, t + ' ' + n);
   const keys = Object.keys(days).sort();
   keys.forEach(k => days[k].sort((a, b) => (a.t0 || '').localeCompare(b.t0 || ''))); // 시간 없는 종일 일정 먼저
+  const late = all.filter(e => !!e.personal === mine && e.end < T).sort((a, b) => b.start.localeCompare(a.start));
+  const undated = (S.undated || []).filter(e => !e.doneAt && !!e.personal === mine && hit(e));
+  const pick = (k, t, n) => h('button', { type: 'button', 'aria-pressed': String(part === k), onclick: () => { part = k; render(); } }, t + ' ' + n);
+  const groups = {}; done.forEach(x => { const k = x.at.slice(0, 10); (groups[k] = groups[k] || []).push(x); });
+  const dayBox = (k, cls, sub, kids) => h('div', { class: 'day' }, h('div', { class: 'd' + cls }, md(k), h('small', {}, sub), k.slice(0, 4) !== T.slice(0, 4) && h('small', {}, k.slice(0, 4) + '년')), h('div', {}, kids));
   return h('section', {},
-    h('h2', {}, '일정', ME !== 'staff' && h('small', {}, '일정을 누르면 수정')),
-    ME !== 'staff' && h('div', { class: 'seg', role: 'group', 'aria-label': '일정 구분', style: 'margin-bottom:6px' }, pick('work', '업무일정', work.length), pick('own', '개인일정', own.length)),
-    !keys.length && h('p', { class: 'empty' }, mine ? '앞으로 잡힌 개인일정이 없습니다.' : '앞으로 잡힌 업무일정이 없습니다.'),
-    keys.map(k => h('div', { class: 'day' },
-      h('div', { class: 'd' + (k === T ? ' today' : '') }, md(k), h('small', {}, k === T ? '오늘' : WDS[toD(k).getDay()] + '요일'), k.slice(0, 4) !== T.slice(0, 4) && h('small', {}, k.slice(0, 4) + '년')),
-      h('div', {}, days[k].map(e => evRow(e))))),
-    undated.length > 0 && h('details', { 'data-k': 'und' }, h('summary', {}, '날짜 미정 ' + undated.length + '건'), undated.map(u => evRow(u))));
+    h('h2', {}, '일정', !ro && h('small', {}, '누르면 수정, 네모를 누르면 처리')),
+    h('div', { class: 'seg', role: 'group', 'aria-label': '일정 구분', style: 'margin-bottom:6px' }, pick('work', '업무일정', work.length), !ro && pick('own', '개인일정', own.length), pick('done', '처리업무', done.length)),
+    part === 'done' ? [
+      !done.length && h('p', { class: 'empty' }, finding() ? '찾는 처리업무가 없습니다.' : '처리한 일정이 없습니다. 일정 앞의 네모를 누르면 여기로 옮겨집니다.'),
+      Object.keys(groups).map(k => dayBox(k, '', k === T ? '오늘 처리' : '처리', groups[k].map(x => h('div', {}, x.el(), h('p', { style: 'margin:0 0 8px;font-size:13px;color:var(--gray)' }, [x.kind, x.at.slice(11), x.by && NAME[x.by]].filter(Boolean).join(' · ')))))),
+    ] : [
+      !keys.length && h('p', { class: 'empty' }, finding() ? '앞으로 잡힌 일정 중에는 없습니다.' : mine ? '앞으로 잡힌 개인일정이 없습니다.' : '앞으로 잡힌 업무일정이 없습니다.'),
+      keys.map(k => dayBox(k, k === T ? ' today' : '', k === T ? '오늘' : WDS[toD(k).getDay()] + '요일', days[k].map(e => evRow(e)))),
+      late.length > 0 && h('details', { 'data-k': 'late', open: finding() }, h('summary', {}, '지난 7일 중 처리 전 ' + late.length + '건'), late.map(e => evRow(e, true))),
+      undated.length > 0 && h('details', { 'data-k': 'und', open: finding() }, h('summary', {}, '날짜 미정 ' + undated.length + '건'), undated.map(u => evRow(u))),
+    ],
+    finding() && (F.busy || F.past) && [h('h2', {}, '지난 일정', h('small', {}, F.past ? F.past.length + F.more + '건' : '찾는 중')),
+      F.past && F.past.length > 0 && F.past.map(e => evRow(e, true)), F.more > 0 && h('p', { class: 'empty' }, '최근 100건만 보입니다. 낱말을 더 적어 좁혀 주세요.')]);
 }
 
 /* ── 확인 (대표) ── */
@@ -465,11 +540,14 @@ function render() {
   if (!S) return;
   const ae = document.activeElement;
   if (ae && /^(words|mail)$/.test(ae.id)) return; // 설정을 적는 중에는 화면을 바꾸지 않는다
-  const openKeys = new Set([...document.querySelectorAll('main details[open]')].map(d => d.dataset.k));
+  const openKeys = new Set(render.found ? [] : [...document.querySelectorAll('main details[open]')].map(d => d.dataset.k)); // 찾느라 펼친 것은 찾기가 끝나면 접는다
+  render.found = finding();
   $('#add').hidden = ME === 'staff';
   $('#nav').hidden = false;
   const n = S.tasks.filter(unacked).length;
   const tabs = [['tasks', ME === 'staff' ? '공유 업무' : '업무', ME === 'staff' ? 0 : n], ['sched', '일정', 0]];
+  if (finding()) { tabs[0][2] = S.tasks.filter(t => t.status !== 'done' && hit(t)).length; tabs[1][2] = S.sched.filter(e => e.end >= S.today && !e.doneAt && hit(e)).length + calRows().filter(e => !e.doneAt && hit(e)).length; }
+  drawFind();
   if (ME === 'boss') tabs.push(['review', '확인', S.reviews.length]);
   $('#nav .wrap').replaceChildren(...tabs.map(([k, t, c]) => h('button', { role: 'tab', 'data-tab': k, 'aria-selected': String(tab === k), onclick: () => { tab = k; render(); scrollTo(0, 0); } }, t, c ? h('span', { class: 'n' }, c) : '')));
   $('#main').replaceChildren(tab === 'review' ? reviewView() : tab === 'sched' ? schedView() : h('div', { class: 'split' }, tasksView(), h('aside', { class: 'side' }, schedView())));
@@ -720,9 +798,10 @@ $('#add').addEventListener('submit', async e => {
 $('#full').addEventListener('click', () => { if (S) { const v = $('#q').value.trim(), due = $('#qDue').value; openNew({ title: v, due, time: due ? findTime(v) : '', people: qPeople }); } });
 $('#kakao').addEventListener('click', () => S && openKakao());
 $('#reload').addEventListener('click', refresh);
+$('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); lookPast(); } });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261216-6';
+const BUILD = '20261217-1';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {
