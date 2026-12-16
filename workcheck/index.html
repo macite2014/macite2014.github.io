@@ -94,6 +94,17 @@ button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button
 .view{position:fixed;inset:0;background:rgba(20,26,23,.94);z-index:30;display:grid;grid-template-rows:auto 1fr;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .view div{display:flex;gap:8px;padding:12px 16px;align-items:center}.view div span{flex:1;min-width:0}.view .btn{color:var(--ink)}
 .view img{width:100%;height:100%;min-height:0;object-fit:contain}
+
+.memo{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 28px;align-items:start}
+.mlist{max-height:calc(100vh - 190px);overflow:auto;padding-right:4px}
+.mrow{display:block;width:100%;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);border-radius:0}
+.mrow b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow span{display:block;font-size:14px;color:var(--gray);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow[aria-current=true]{background:var(--deep);color:#fff;border-radius:6px;border-color:transparent}.mrow[aria-current=true] span{color:#C6D8CE}
+.medit textarea{display:block;width:100%;min-height:calc(100vh - 300px);border:1px solid var(--line);border-radius:8px;padding:16px;font-size:17px;line-height:1.65;resize:vertical;background:#fff}
+.mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.mbar .st{margin-left:auto;font-size:14px;color:var(--gray)}
+.mlinks a{display:block;color:var(--mid);padding:6px 0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:960px){.mback{display:none}}
+@media(max-width:959px){.memo{display:block}.memo.open .mside,.memo:not(.open) .medit{display:none}.mlist{max-height:none}.medit textarea{min-height:55vh}}
 .radio{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}
 .radio input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--mid)}
 .radio small{display:block;color:var(--gray);font-size:14px}
@@ -200,7 +211,7 @@ function call(action, arg) {
   return (async () => {
     let r; const body = JSON.stringify({ key: LINK[2], action, arg: arg || {} });
     try { // text/plain 으로 보내야 브라우저가 사전 확인 요청 없이 바로 보낸다
-      const x = await fetch('https://script.google.com/macros/s/' + LINK[1] + '/exec', { method: 'POST', body, credentials: 'omit', keepalive: body.length < 60000 }); // 저장 중 앱을 닫아도 요청은 끝까지 간다
+      const x = await fetch('https://script.google.com/macros/s/' + LINK[1] + '/exec', { method: 'POST', body, credentials: 'omit', keepalive: new Blob([body]).size < 60000 }); // 저장 중 앱을 닫아도 요청은 끝까지 간다
       r = await x.json();
     } catch (e) { throw new Error('서버에 연결하지 못했습니다'); }
     if (!r.ok) throw Object.assign(new Error(r.error), { said: true });
@@ -209,7 +220,7 @@ function call(action, arg) {
   })().finally(() => pending--);
 }
 /* ── 저장: 화면에 먼저 반영하고 서버에는 차례대로 보낸다 ── */
-const fails = [], AGAIN = ['add', 'edit', 'remove', 'decide', 'doneRow']; // 두 번 가도 결과가 같은 것만 자동으로 한 번 더 보낸다
+const fails = [], AGAIN = ['add', 'edit', 'remove', 'decide', 'doneRow', 'memoSave', 'memoSet']; // 두 번 가도 결과가 같은 것만 자동으로 한 번 더 보낸다
 let chain = Promise.resolve(), writes = 0;
 function send(action, arg, o) { // o: { local: 화면 먼저 고치기, label: 실패 목록에 보일 이름, make: 보낼 내용 준비(첨부) }
   o = o || {};
@@ -224,12 +235,14 @@ function send(action, arg, o) { // o: { local: 화면 먼저 고치기, label: �
     } catch (e) { err = e; }
     writes--; pending--;
     if (err) {
+      if (o.key) for (let i = fails.length; i--;) if (fails[i].o.key === o.key) fails.splice(i, 1);
       if (o.label) fails.push({ action, arg, o, why: err.message || String(err) });
       toast((o.label ? '저장하지 못했습니다: ' + o.label : '') || String(err.message || err));
       render(); refresh();
       return false;
     }
     if (!pending) S = r;
+    if (o.after) o.after(r);
     render();
     return r;
   };
@@ -265,7 +278,7 @@ function failBox() {
     h('div', { class: 'btns' }, h('button', { class: 'btn p', onclick: () => { fails.splice(fails.indexOf(f), 1); send(f.action, f.arg, f.o); } }, '다시 저장'),
       twice('버리기', '정말 버리기', () => { fails.splice(fails.indexOf(f), 1); render(); }))));
 }
-addEventListener('beforeunload', e => { if (writes || fails.length) e.preventDefault(); });
+addEventListener('beforeunload', e => { if (writes || fails.length || [...M.values()].some(m => m.dirty && m.text.trim())) e.preventDefault(); });
 async function refresh() {
   if (!LINK || pending) return;
   try { const r = await call('load'); if (!pending) { S = r; render(); } }
@@ -346,7 +359,8 @@ function hasText(x) {
 const hit = x => hasText(x) && (!F.who || hasWho(x, F.who));
 const calRows = () => (S.personal || []).map(e => Object.assign({ calOnly: true, time: e.t0 ? e.t0 + (e.t1 && e.t1 !== e.t0 ? '~' + e.t1 : '') : '' }, e));
 function drawFind() {
-  $('#find').hidden = tab === 'review';
+  $('#find').hidden = tab === 'review'; $('#fwho').hidden = tab === 'memo';
+  const ph = tab === 'memo' ? '메모 찾기' : '업무·일정 찾기 (행사명, 장소, 계약처, 이름)'; if ($('#fq').placeholder !== ph) $('#fq').placeholder = ph;
   const names = STAFF.concat([...new Set(S.sched.flatMap(e => (e.staff || []).map(p => p.n)))].filter(n => !STAFF.includes(n)));
   const live = S.tasks.filter(t => t.status !== 'done' && t.scope !== 'board').concat(S.sched.filter(e => e.end >= S.today && !e.doneAt), calRows().filter(e => !e.doneAt)).filter(hasText);
   const b = (n, label, c) => h('button', { type: 'button', 'aria-pressed': String(F.who === n), onclick: () => { F.who = n; render(); lookPast(); } }, label, h('small', {}, String(c)));
@@ -504,6 +518,97 @@ function schedView() {
       F.past && F.past.length > 0 && F.past.map(e => evRow(e, true)), F.more > 0 && h('p', { class: 'empty' }, '최근 100건만 보입니다. 낱말을 더 적어 좁혀 주세요.')]);
 }
 
+/* ── 메모: 첫 줄이 제목, 쓰는 대로 저장 ── */
+const M = new Map(); // 화면의 메모. 아직 저장하지 않은 글(dirty)은 서버에서 온 내용으로 덮지 않는다
+let memoSel = '', memoOpen = false, memoT = 0, memoFrom = null, memoUI = null;
+const mTitle = m => (m.text.split('\n').find(x => x.trim()) || '새 메모').trim().slice(0, 100);
+const mRest = m => { const a = m.text.split('\n').map(x => x.trim()).filter(Boolean); return (a[1] || '').slice(0, 100); };
+function mergeMemos() {
+  if (!S || !S.memos || memoFrom === S.memos) return;
+  memoFrom = S.memos;
+  const seen = new Set();
+  S.memos.forEach(x => { seen.add(x.id); const m = M.get(x.id); if (m && (m.dirty || m.queued)) { m.pin = x.pin; m.share = x.share; m.deleted = x.deleted; } else M.set(x.id, Object.assign(m || {}, x)); });
+  M.forEach((m, id) => { if (!seen.has(id) && !m.dirty && !m.queued && m.rev) M.delete(id); });
+}
+function saveMemo(id) {
+  const m = M.get(id); if (!m || m.queued || !m.dirty || (!m.rev && !m.text.trim())) return;
+  const rev = newId(); let sent = '';
+  m.queued = true;
+  send('memoSave', null, { key: 'memo' + id, label: '메모 ' + mTitle(m),
+    make: () => { const x = M.get(id); x.queued = false; sent = x.text; return { id, base: x.rev || '', rev, text: sent }; }, // 보낼 때의 글을 보낸다
+    after: r => {
+      const x = M.get(id); if (!x) return;
+      x.rev = rev; x.updated = stamp();
+      if (r.memoCopy) { // 다른 기기에서 먼저 고쳤다: 내 글은 새 메모로 남고, 원래 메모는 서버 내용으로 돌아간다
+        M.delete(id); M.set(r.memoCopy, Object.assign(x, { id: r.memoCopy, by: ME, pin: '', share: '' }));
+        if (memoSel === id) memoSel = r.memoCopy;
+        memoFrom = null; toast('다른 곳에서 먼저 고친 메모라, 지금 쓴 글은 새 메모로 따로 저장했습니다');
+      }
+      if (x.text === sent) x.dirty = false; else saveMemo(x.id);
+    } });
+}
+function setMemo(m, patch) {
+  if (!m.rev) { if (!m.text.trim()) return toast('메모를 먼저 적어 주세요'); }
+  if (m.dirty) saveMemo(m.id);
+  send('memoSet', Object.assign({ id: m.id }, patch), { label: '메모 ' + mTitle(m), local: () => { const x = M.get(m.id); if (x) Object.keys(patch).forEach(k => x[k] = patch[k] ? (k === 'deleted' ? stamp() : '1') : ''); } });
+}
+const flushMemos = () => M.forEach(m => saveMemo(m.id));
+function newMemo() {
+  let m = [...M.values()].find(x => !x.rev && !x.text.trim());
+  if (!m) { m = { id: newId(), by: ME, text: '', rev: '', pin: '', share: '', updated: stamp(), deleted: '' }; M.set(m.id, m); }
+  memoSel = m.id; memoOpen = true; F.q = $('#fq').value = ''; render(); memoUI.ta.focus();
+}
+function memoView() {
+  const ui = memoUI || (memoUI = (() => {
+    const u = { id: null };
+    u.ta = h('textarea', { 'aria-label': '메모 내용', maxlength: 40000, placeholder: '첫 줄이 제목이 됩니다. 쓰는 대로 저장됩니다.', oninput: () => {
+      const m = M.get(memoSel); if (!m) return;
+      m.text = u.ta.value; m.dirty = true; m.updated = stamp(); drawMemo(); clearTimeout(memoT); memoT = setTimeout(flushMemos, 1200);
+    }, onblur: flushMemos });
+    u.list = h('div', { class: 'mlist' }); u.bar = h('div', { class: 'mbar' }); u.links = h('div', { class: 'mlinks' }); u.none = h('p', { class: 'empty' }, '왼쪽에서 메모를 고르거나 [새 메모]를 누르세요.');
+    u.side = h('div', { class: 'mside' }, h('div', { class: 'btns', style: 'margin-bottom:8px' }, h('button', { type: 'button', class: 'btn p', onclick: newMemo }, '새 메모')), h('div', { class: 'mfail' }), u.list);
+    u.edit = h('div', { class: 'medit' }, u.none, u.bar, u.ta, u.links);
+    u.root = h('section', { class: 'memo' }, u.side, u.edit);
+    return u;
+  })());
+  drawMemo();
+  return ui.root;
+}
+function drawMemo() {
+  const u = memoUI, all = [...M.values()].filter(m => m.rev || m.text.trim() || m.id === memoSel), ws = F.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const sort = a => a.sort((x, y) => (y.pin || '').localeCompare(x.pin || '') || y.updated.localeCompare(x.updated));
+  const live = sort(all.filter(m => !m.deleted && ws.every(w => m.text.toLowerCase().includes(w)))), gone = sort(all.filter(m => m.deleted));
+  const ok = M.get(memoSel); if (!ok || ok.deleted) { memoSel = innerWidth >= 960 && live[0] ? live[0].id : ''; if (!memoSel) memoOpen = false; }
+  const row = m => h('button', { type: 'button', class: 'mrow', 'aria-current': String(m.id === memoSel), onclick: () => { flushMemos(); memoSel = m.id; memoOpen = true; drawMemo(); if (innerWidth < 960) scrollTo(0, 0); } },
+    h('b', {}, (m.pin ? '★ ' : '') + mTitle(m)), h('span', {}, [m.updated.slice(0, 10) === S.today ? m.updated.slice(11) : md(m.updated.slice(0, 10)), m.by !== ME ? NAME[m.by] + ' 메모' : m.share ? '함께 보기' : '', mRest(m)].filter(Boolean).join(' · ')));
+  const open = u.list.querySelector('details')?.open, top = u.list.scrollTop;
+  u.list.replaceChildren(...(live.length ? live.map(row) : [h('p', { class: 'empty' }, ws.length ? '찾는 메모가 없습니다.' : '아직 메모가 없습니다.')]),
+    gone.length ? h('details', { open }, h('summary', {}, '최근 삭제 ' + gone.length + '건'), h('p', { style: 'font-size:14px;color:var(--gray);margin:0 0 6px' }, '지운 지 30일이 지나면 되살릴 수 없습니다.'),
+      gone.map(m => h('div', { class: 'file' }, h('span', { class: 'open' }, mTitle(m)), h('button', { type: 'button', class: 'x', onclick: () => setMemo(m, { deleted: false }) }, '되살리기')))) : '');
+  u.list.scrollTop = top;
+  u.side.querySelector('.mfail').replaceChildren(...failBox());
+  u.root.classList.toggle('open', memoOpen && !!memoSel);
+  const m = M.get(memoSel);
+  u.none.hidden = !!m; u.bar.hidden = u.ta.hidden = u.links.hidden = !m;
+  if (!m) { u.id = null; return; }
+  if (u.id !== m.id || u.ta.value !== m.text) { const same = u.id === m.id, at = u.ta.selectionStart; u.ta.value = m.text; u.id = m.id; if (same && document.activeElement === u.ta) u.ta.setSelectionRange(at, at); }
+  const mine = m.by === ME, state = m.dirty ? (writes ? '저장 중' : '쓰는 중') : m.rev ? '저장됨' : '';
+  const sig = [m.id, m.pin, m.share, mine].join();
+  if (u.sig !== sig) { // 쓰는 동안 버튼을 다시 만들지 않는다
+    u.sig = sig;
+    u.bar.replaceChildren(h('button', { type: 'button', class: 'btn mback', onclick: () => { flushMemos(); memoOpen = false; drawMemo(); } }, '목록'),
+      mine && h('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!m.pin), onclick: () => setMemo(M.get(memoSel), { pin: !m.pin }) }, m.pin ? '★ 고정됨' : '위에 고정'),
+      mine && h('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!m.share), onclick: () => { const on = !m.share; setMemo(M.get(memoSel), { share: on }); toast(on ? NAME[OTHER] + '도 보고 고칠 수 있습니다' : '다시 혼자 봅니다'); } }, m.share ? NAME[OTHER] + '과 함께 보는 중' : NAME[OTHER] + '과 함께 보기'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { const x = M.get(memoSel), a = x.text.split('\n'), i = a.findIndex(y => y.trim()); if (i < 0) return toast('메모를 먼저 적어 주세요'); const t = a[i].trim(), due = findDue(t, S.today); openNew({ title: t.slice(0, 200), note: (t.length > 200 ? t + '\n' : '') + a.slice(i + 1).join('\n').trim().slice(0, 3800), due, time: due ? findTime(t) : '' }); } }, '업무로 만들기'),
+      mine && twice('삭제', '정말 삭제', () => { const x = M.get(memoSel); if (!x.rev && !x.queued) { M.delete(x.id); drawMemo(); } else setMemo(x, { deleted: true }); memoOpen = false; drawMemo(); }) || '',
+      u.st = h('span', { class: 'st', role: 'status' }));
+    [...u.bar.childNodes].forEach(x => { if (x.nodeType === 3) x.remove(); });
+  }
+  u.st.textContent = state;
+  const urls = [...new Set(m.text.match(/https?:\/\/[^\s<>"')\]]+/g) || [])].slice(0, 20), key = urls.join(' ');
+  if (u.urls !== key) { u.urls = key; u.links.replaceChildren(...(urls.length ? [h('p', { style: 'margin:12px 0 2px;font-size:14px;color:var(--gray)' }, '메모 속 링크'), ...urls.map(x => h('a', { href: x, target: '_blank', rel: 'noopener noreferrer' }, x))] : [])); }
+}
+
 /* ── 확인 (대표) ── */
 const Q = {
   match: { q: '같은 일정인가요?', a: [['same', '같은 일정', 1], ['diff', '다른 일정']] },
@@ -547,15 +652,18 @@ function render() {
   if (ae && /^(words|mail)$/.test(ae.id)) return; // 설정을 적는 중에는 화면을 바꾸지 않는다
   const openKeys = new Set(render.found ? [] : [...document.querySelectorAll('main details[open]')].map(d => d.dataset.k)); // 찾느라 펼친 것은 찾기가 끝나면 접는다
   render.found = finding();
-  $('#add').hidden = ME === 'staff';
+  mergeMemos();
+  $('#add').hidden = ME === 'staff' || tab === 'memo';
   $('#nav').hidden = false;
   const n = S.tasks.filter(unacked).length;
   const tabs = [['tasks', ME === 'staff' ? '공유 업무' : '업무', ME === 'staff' ? 0 : n], ['sched', '일정', 0]];
   if (finding()) { tabs[0][2] = S.tasks.filter(t => t.status !== 'done' && hit(t)).length; tabs[1][2] = S.sched.filter(e => e.end >= S.today && !e.doneAt && hit(e)).length + calRows().filter(e => !e.doneAt && hit(e)).length; }
   drawFind();
+  if (ME !== 'staff') tabs.push(['memo', '메모', 0]);
   if (ME === 'boss') tabs.push(['review', '확인', S.reviews.length]);
-  $('#nav .wrap').replaceChildren(...tabs.map(([k, t, c]) => h('button', { role: 'tab', 'data-tab': k, 'aria-selected': String(tab === k), onclick: () => { tab = k; render(); scrollTo(0, 0); } }, t, c ? h('span', { class: 'n' }, c) : '')));
-  $('#main').replaceChildren(tab === 'review' ? reviewView() : tab === 'sched' ? schedView() : h('div', { class: 'split' }, tasksView(), h('aside', { class: 'side' }, schedView())));
+  $('#nav .wrap').replaceChildren(...tabs.map(([k, t, c]) => h('button', { role: 'tab', 'data-tab': k, 'aria-selected': String(tab === k), onclick: () => { flushMemos(); tab = k; render(); scrollTo(0, 0); } }, t, c ? h('span', { class: 'n' }, c) : '')));
+  if (tab === 'memo') { const v = memoView(); if (v.parentNode !== $('#main') || $('#main').childNodes.length > 1) $('#main').replaceChildren(v); }
+  else $('#main').replaceChildren(tab === 'review' ? reviewView() : tab === 'sched' ? schedView() : h('div', { class: 'split' }, tasksView(), h('aside', { class: 'side' }, schedView())));
   document.querySelectorAll('main details').forEach(d => { if (openKeys.has(d.dataset.k)) d.open = true; });
   if (ME === 'staff') $('#sync').textContent = '보기 전용';
   else {
@@ -848,10 +956,10 @@ function openShortcut() {
   }
   openDlg('바로가기 만들기', h('div', { style: 'padding-top:14px' }, body, warn));
 }
-$('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); lookPast(); } });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+$('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); if (tab !== 'memo') lookPast(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushMemos(); else refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261217-3';
+const BUILD = '20261217-4';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {
