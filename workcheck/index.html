@@ -62,6 +62,8 @@ section>h2:first-child,.col>h2:first-child{margin-top:0}
 .day .d{font-weight:700;font-size:17px;line-height:1.4}.day .d small{display:block;font-weight:400;color:var(--gray);font-size:14px}
 .day .d.today{color:var(--mid)}
 .ev+.ev{margin-top:12px}
+button.ev{display:block;width:calc(100% + 16px);margin-inline:-8px;padding:6px 8px;border-radius:6px;text-align:left;min-height:44px}
+button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button.ev b{text-decoration:underline;text-decoration-color:#A9B8B0;text-underline-offset:4px}
 .ev b{font-weight:500;font-size:16px}.ev p{margin:1px 0 0;font-size:14px;color:var(--gray)}
 .ev .warn{color:var(--ink);font-weight:700}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -354,21 +356,52 @@ function tasksView() {
 }
 
 /* ── 일정 ── */
+function evRow(e) {
+  const inner = [h('b', {}, e.title), h('p', {}, [e.start ? (e.end > e.start ? range(e) : '') : e.date || '날짜 미정', e.time, e.place].filter(Boolean).join(' · ')),
+    (e.work || e.client) && h('p', {}, [e.client, e.work].filter(Boolean).join(' · ')),
+    e.people && h('p', {}, e.people), e.memo && h('p', {}, '비고: ' + e.memo),
+    e.warn && h('p', { class: 'warn' }, '날짜 확인: ' + e.warn), e.busy && h('p', {}, '저장 중')];
+  return ME === 'staff' ? h('div', { class: 'ev' }, inner) : h('button', { type: 'button', class: 'ev', title: '일정 수정', onclick: () => openRow(e) }, inner);
+}
+/* 업무진행표 일정 수정. 앱에서 올린 일정이면 메모·첨부가 있는 업무 창을 연다 */
+function openRow(e) {
+  const t = e.id && S.tasks.find(x => x.scope === 'board' && x.boardId === e.id);
+  if (t) return openTask(t.id);
+  if (e.busy) return toast('앞서 고친 내용을 저장하는 중입니다. 잠시 뒤에 눌러 주세요.');
+  const was = { title: e.title, due: e.start || '', end: e.end > e.start ? e.end : '', time: e.t0, time2: e.t1, timeText: e.t0 ? '' : e.time, place: e.place, client: e.client, work: e.work, people: e.staff || [], note: e.memo || '' };
+  const form = taskForm(was, true);
+  openDlg('업무진행표 일정 수정', e.warn && h('p', { class: 'err' }, '날짜 확인: ' + e.warn + '. 날짜를 확인하고 저장하면 요일을 날짜에 맞게 고칩니다.'), form.el,
+    h('p', { style: 'font-size:14px;color:var(--gray)' }, '저장하면 업무진행표의 이 행이 바뀌고, 직원과 표 링크를 가진 사람에게도 보입니다.' + (S.mode === 'live' ? ' MA 캘린더에는 다음 동기화 때 반영됩니다.' : '')),
+    h('div', { class: 'btns' }, h('button', { class: 'btn p', onclick: () => {
+      let now; try { now = form.get(); } catch (x) { return toast(x.message); }
+      const patch = {};
+      Object.keys(now).forEach(k => { if (JSON.stringify(now[k]) !== JSON.stringify(was[k])) patch[k === 'note' ? 'memo' : k] = now[k]; });
+      if (e.warn && now.due) { patch.due = now.due; patch.end = now.end; }
+      $('#dlg').close();
+      if (!Object.keys(patch).length) return;
+      if ('due' in patch && !patch.due) return toast('날짜는 비울 수 없습니다');
+      const at = { id: e.id, tabYear: e.tabYear, rowNo: e.rowNo, rowKey: e.rowKey };
+      send('editRow', Object.assign({ patch }, at), { label: '일정 ' + e.title, local: () => {
+        const x = S.sched.concat(S.undated || []).find(y => y.tabYear === at.tabYear && y.rowNo === at.rowNo && y.rowKey === at.rowKey); if (!x) return;
+        const timed = 'time' in patch || 'time2' in patch;
+        Object.assign(x, { title: now.title, place: now.place, client: now.client, work: now.work, staff: now.people, people: who(now.people), memo: now.note, busy: true });
+        if (timed) Object.assign(x, { t0: now.time, t1: now.time2, time: now.time ? now.time + (now.time2 ? '~' + now.time2 : '') : '' });
+        if (now.due) { Object.assign(x, { start: now.due, end: now.end || now.due, warn: '' }); if (S.undated.includes(x)) { S.undated = S.undated.filter(y => y !== x); S.sched.push(x); } }
+      } });
+    } }, '저장'), h('button', { class: 'btn', onclick: () => $('#dlg').close() }, '취소'),
+      e.linked && twice('업무진행표에서 빼기', '표에서만 빼기 (캘린더에는 남음)', () => { send('hideRow', { id: e.id }, { label: '표에서 빼기 ' + e.title, local: () => { S.sched = S.sched.filter(x => x.id !== e.id); } }); $('#dlg').close(); })));
+}
 function schedView() {
   const T = S.today, days = {};
   S.sched.filter(e => e.end >= T).forEach(e => { const k = e.start < T ? T : e.start; (days[k] = days[k] || []).push(e); });
   const keys = Object.keys(days).sort();
   return h('section', {},
-    h('h2', {}, '업무진행표 일정', h('small', {}, '앞으로 ' + keys.reduce((n, k) => n + days[k].length, 0) + '건')),
+    h('h2', {}, '업무진행표 일정', h('small', {}, '앞으로 ' + keys.reduce((n, k) => n + days[k].length, 0) + '건' + (ME === 'staff' ? '' : ' · 누르면 수정'))),
     !keys.length && h('p', { class: 'empty' }, '앞으로 잡힌 일정이 없습니다.'),
     keys.map(k => h('div', { class: 'day' },
       h('div', { class: 'd' + (k === T ? ' today' : '') }, (k.slice(0, 4) !== T.slice(0, 4) ? k.slice(2, 4) + '년 ' : '') + md(k), h('small', {}, k === T ? '오늘' : WDS[toD(k).getDay()] + '요일')),
-      h('div', {}, days[k].map(e => h('div', { class: 'ev' }, h('b', {}, e.title),
-        h('p', {}, [e.end > e.start ? range(e) : '', e.time, e.place].filter(Boolean).join(' · ')),
-        (e.work || e.client) && h('p', {}, [e.client, e.work].filter(Boolean).join(' · ')),
-        e.people && h('p', {}, e.people),
-        e.warn && h('p', { class: 'warn' }, '날짜 확인: ' + e.warn)))))),
-    S.undated && S.undated.length && h('details', { 'data-k': 'und' }, h('summary', {}, '날짜 미정 ' + S.undated.length + '건'), h('ul', { class: 'plain' }, S.undated.map(u => h('li', {}, h('span', {}, u.date || '미정'), [u.title, u.client].filter(Boolean).join(' · '))))));
+      h('div', {}, days[k].map(e => evRow(e))))),
+    S.undated && S.undated.length > 0 && h('details', { 'data-k': 'und' }, h('summary', {}, '날짜 미정 ' + S.undated.length + '건'), S.undated.map(u => evRow(u))));
 }
 
 /* ── 확인 (대표) ── */
@@ -399,7 +432,7 @@ function reviewView() {
       h('div', { class: 'two' }, r.data.ev && card('MA 캘린더', r.data.ev), r.data.row && card('업무진행표', r.data.row)),
       h('div', { class: 'btns' }, Q[r.kind].a.map(([d, t, main]) => h('button', { class: 'btn' + (main ? ' p' : ''), onclick: () => { S.reviews = S.reviews.filter(x => x !== r); render(); act('decide', { id: r.id, decision: d }, '처리했습니다'); } }, t))))),
     h('h2', {}, '설정'),
-    h('label', { class: 'f', for: 'words' }, '개인 일정 단어 (쉼표로 구분). 이 단어가 든 캘린더 일정은 업무진행표에 올리지 않고 먼저 묻습니다.'),
+    h('label', { class: 'f', for: 'words' }, '개인 일정 단어 (쉼표로 구분). 제목이나 장소에 이 단어가 든 캘린더 일정은 업무진행표에 올리지 않고 먼저 묻습니다.'),
     words = h('textarea', { class: 'in', id: 'words', rows: 3 }, S.settings.privateWords),
     h('label', { class: 'f', for: 'mail' }, '아침 7시 알림 메일 주소 (쉼표로 여러 명). 비워 두면 보내지 않습니다.'),
     mail = h('input', { class: 'in', id: 'mail', type: 'text', value: S.settings.mailTo, placeholder: '예: name@gmail.com' }),
@@ -522,7 +555,7 @@ function attachBox(t) {
 
 /* 입력 양식: 새 업무와 수정에 같이 쓴다 */
 const BLANK = { title: '', due: '', end: '', time: '', time2: '', place: '', client: '', work: '', people: [], note: '' };
-function taskForm(t) {
+function taskForm(t, row) { // row: 업무진행표 일정(메모 대신 표의 비고, 첨부 없음)
   const f = {}, inp = (k, label, p) => [h('label', { class: 'f', for: 'f-' + k }, label), f[k] = h('input', Object.assign({ class: 'in', id: 'f-' + k, value: t[k], maxlength: 200 }, p))];
   let people = t.people.map(p => Object.assign({}, p));
   const wd = h('p', { class: 'wd', 'aria-live': 'polite' }), works = h('div', {});
@@ -532,7 +565,7 @@ function taskForm(t) {
     f.end.min = a;
   };
   const showWorks = () => works.replaceChildren(...people.map(p => h('label', { class: 'pw' }, p.n, h('input', { class: 'in', value: p.w, maxlength: 300, placeholder: p.n === '기타' ? '이름과 맡은 일' : '맡은 일', oninput: e => p.w = e.target.value }))));
-  const att = attachBox(t);
+  const att = row ? null : attachBox(t);
   const el = h('div', {},
     h('div', { class: 'when' }, h('div', {}, inp('due', '날짜 (시작)', { type: 'date' })), h('div', {}, inp('end', '끝 날짜 (하루면 비움)', { type: 'date' }))), wd,
     h('div', { class: 'when' }, h('div', {}, inp('time', '시작 시간', { type: 'time' })), h('div', {}, inp('time2', '끝 시간', { type: 'time' }))),
@@ -541,8 +574,8 @@ function taskForm(t) {
     h('label', { class: 'f', for: 'f-work' }, '업무내용'), f.work = h('textarea', { class: 'in', id: 'f-work', rows: 2, maxlength: 1000, placeholder: '예: 음향, 조명, 스케치' }, t.work),
     h('p', { style: 'font-size:14px;color:var(--gray);margin:16px 0 5px' }, '담당자 (고르면 맡은 일을 적는 칸이 나옵니다)'),
     chips(() => people, v => { people = v; showWorks(); }), works,
-    h('label', { class: 'f', for: 'f-note' }, '메모와 첨부 (대표님과 이사님만 봅니다)'), f.note = h('textarea', { class: 'in', id: 'f-note', rows: 4, maxlength: 4000 }, t.note), att.el);
-  att.catchOn(el);
+    h('label', { class: 'f', for: 'f-note' }, row ? '비고 (업무진행표에 보입니다)' : '메모와 첨부 (대표님과 이사님만 봅니다)'), f.note = h('textarea', { class: 'in', id: 'f-note', rows: row ? 2 : 4, maxlength: row ? 1000 : 4000 }, t.note), att && att.el);
+  if (att) att.catchOn(el);
   f.due.oninput = f.end.oninput = showWd; showWd(); showWorks();
   return { el, att, get() {
     const v = { people: people.map(p => ({ n: p.n, w: p.w.trim() })) };
