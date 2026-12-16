@@ -70,6 +70,9 @@ button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button
 .chips button{min-height:40px;padding:0 13px;border:1px solid #A9B8B0;border-radius:6px;font-size:15px;background:#fff}
 .chips button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:500}
 .pw{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:center;margin-top:8px;font-weight:500}
+.etc{display:grid;grid-template-columns:64px 1fr;gap:0 8px;margin-top:8px}.etc>b{font-weight:500;padding-top:11px}
+.er{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto;gap:8px;margin-bottom:8px}.er button{min-width:44px;color:var(--gray);font-size:14px}
+@media(max-width:430px){.etc{grid-template-columns:1fr}.etc>b{padding:4px 0}}
 .when{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .wd{font-size:15px;font-weight:700;color:var(--mid);margin:8px 0 0;min-height:23px}
 
@@ -167,7 +170,10 @@ const iso = d => d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate
 const plus = (s, n) => { const d = toD(s); d.setDate(d.getDate() + n); return iso(d); };
 const md = s => (+s.slice(5, 7)) + '.' + (+s.slice(8));
 const day = s => md(s) + ' ' + WDS[toD(s).getDay()];
-const who = a => (a || []).map(p => p.n + (p.w ? ' ' + p.w : '')).join(', ');
+const who = a => (a || []).map(p => p.n === '기타' && p.w ? p.w : p.n + (p.w ? ' ' + p.w : '')).join(', ');
+// '기타'는 업무진행표 추가인력 칸에 쓰던 대로 "이름(업무), 이름(업무)" 한 줄로 저장한다
+const readEtc = s => (String(s || '').match(/(?:[^,(]|\([^)]*\)?)+/g) || []).map(x => x.trim()).filter(Boolean).map(x => { const m = x.match(/^([^(]*)\(([^)]*)\)?$/); return m ? { name: m[1].trim(), job: m[2].trim() } : { name: x, job: '' }; });
+const writeEtc = a => a.map(x => ({ name: x.name.replace(/[(),]/g, ' ').replace(/\s+/g, ' ').trim(), job: x.job.replace(/[()]/g, ' ').replace(/\s+/g, ' ').trim() })).filter(x => x.name || x.job).map(x => x.name + (x.job ? '(' + x.job + ')' : '')).join(', ');
 const clock = t => t.time ? t.time + (t.time2 ? '~' + t.time2 : '') : t.timeText || '';
 const lastDay = t => t.end || t.due;
 const range = x => day(x.start) + (x.end > x.start ? ' ~ ' + day(x.end) : '');
@@ -362,7 +368,7 @@ function evRow(e) {
   const inner = [h('b', {}, e.title), h('p', {}, [e.start ? (e.end > e.start ? range(e) : '') : e.date || '날짜 미정', e.time, e.place].filter(Boolean).join(' · ')),
     (e.work || e.client) && h('p', {}, [e.client, e.work].filter(Boolean).join(' · ')),
     e.personal && ME !== 'staff' && h('p', {}, '업무진행표에 올라가 있음'),
-    e.people && h('p', {}, e.people), e.memo && h('p', {}, '비고: ' + e.memo),
+    e.staff && e.staff.length > 0 && h('p', {}, who(e.staff)), e.memo && h('p', {}, '비고: ' + e.memo),
     e.warn && h('p', { class: 'warn' }, '날짜 확인: ' + e.warn), e.busy && h('p', {}, '저장 중')];
   return ME === 'staff' ? h('div', { class: 'ev' }, inner) : h('button', { type: 'button', class: 'ev', title: '일정 수정', onclick: () => openRow(e) }, inner);
 }
@@ -578,15 +584,26 @@ function taskForm(t, row) { // row: 업무진행표 일정(메모 대신 표의 
     wd.textContent = !a ? '' : b && b < a ? '끝 날짜가 시작 날짜보다 빠릅니다' : WDS[toD(a).getDay()] + '요일' + (b && b > a ? ' ~ ' + WDS[toD(b).getDay()] + '요일 (' + (Math.round((toD(b) - toD(a)) / 864e5) + 1) + '일간)' : '');
     f.end.min = a;
   };
-  const showWorks = () => works.replaceChildren(...people.map(p => h('label', { class: 'pw' }, p.n, h('input', { class: 'in', value: p.w, maxlength: 300, placeholder: p.n === '기타' ? '이름과 맡은 일' : '맡은 일', oninput: e => p.w = e.target.value }))));
   const att = row ? null : attachBox(t);
+  const etcBox = p => {
+    const list = readEtc(p.w); if (!list.length) list.push({ name: '', job: '' });
+    const box = h('div', {}), save = () => p.w = writeEtc(list); // 손대지 않으면 표에 적힌 글을 그대로 둔다
+    const draw = () => box.replaceChildren(...list.map((x, i) => h('div', { class: 'er' },
+      h('input', { class: 'in', value: x.name, maxlength: 40, placeholder: '이름', 'aria-label': '기타 담당자 이름', oninput: e => { x.name = e.target.value; save(); } }),
+      h('input', { class: 'in', value: x.job, maxlength: 100, placeholder: '업무', 'aria-label': '기타 담당자 업무', oninput: e => { x.job = e.target.value; save(); } }),
+      list.length > 1 ? h('button', { type: 'button', 'aria-label': (x.name || '빈 줄') + ' 빼기', onclick: () => { list.splice(i, 1); save(); draw(); } }, '빼기') : h('span', {}))),
+      h('button', { type: 'button', class: 'link', onclick: () => { list.push({ name: '', job: '' }); draw(); box.querySelectorAll('.er:last-of-type input')[0].focus(); } }, '사람 추가'));
+    draw();
+    return h('div', { class: 'etc' }, h('b', {}, '기타'), box);
+  };
+  const showWorks = () => works.replaceChildren(...people.map(p => p.n === '기타' ? etcBox(p) : h('label', { class: 'pw' }, p.n, h('input', { class: 'in', value: p.w, maxlength: 300, placeholder: '맡은 일', oninput: e => p.w = e.target.value }))));
   const el = h('div', {},
     h('div', { class: 'when' }, h('div', {}, inp('due', '날짜 (시작)', { type: 'date' })), h('div', {}, inp('end', '끝 날짜 (하루면 비움)', { type: 'date' }))), wd,
     h('div', { class: 'when' }, h('div', {}, inp('time', '시작 시간', { type: 'time' })), h('div', {}, inp('time2', '끝 시간', { type: 'time' }))),
     t.timeText && h('p', { style: 'margin:6px 0 0;font-size:14px;color:var(--gray)' }, '업무진행표에 적힌 시간: ' + t.timeText),
     inp('title', '내용'), inp('place', '장소'), inp('client', '계약처'),
     h('label', { class: 'f', for: 'f-work' }, '업무내용'), f.work = h('textarea', { class: 'in', id: 'f-work', rows: 2, maxlength: 1000, placeholder: '예: 음향, 조명, 스케치' }, t.work),
-    h('p', { style: 'font-size:14px;color:var(--gray);margin:16px 0 5px' }, '담당자 (고르면 맡은 일을 적는 칸이 나옵니다)'),
+    h('p', { style: 'font-size:14px;color:var(--gray);margin:16px 0 5px' }, '담당자 (고르면 맡은 일을 적는 칸이 나옵니다. 기타는 이름도 적습니다)'),
     chips(() => people, v => { people = v; showWorks(); }), works,
     h('label', { class: 'f', for: 'f-note' }, row ? '비고 (업무진행표에 보입니다)' : '메모와 첨부 (대표님과 이사님만 봅니다)'), f.note = h('textarea', { class: 'in', id: 'f-note', rows: row ? 2 : 4, maxlength: row ? 1000 : 4000 }, t.note), att && att.el);
   if (att) att.catchOn(el);
@@ -595,6 +612,7 @@ function taskForm(t, row) { // row: 업무진행표 일정(메모 대신 표의 
     const v = { people: people.map(p => ({ n: p.n, w: p.w.trim() })) };
     Object.keys(f).forEach(k => v[k] = f[k].value.trim());
     if (!v.title) { f.title.focus(); throw new Error('내용을 적어 주세요'); }
+    if (v.people.some(p => p.w.length > 300)) throw new Error('담당자 내용이 너무 깁니다. 300자까지 적을 수 있습니다');
     if (v.end && !v.due) { f.due.focus(); throw new Error('시작 날짜를 정해 주세요'); }
     if (v.end && v.end < v.due) { f.end.focus(); throw new Error('끝 날짜가 시작 날짜보다 빠릅니다'); }
     if (v.time2 && !v.time) { f.time.focus(); throw new Error('시작 시간을 정해 주세요'); }
@@ -704,7 +722,7 @@ $('#kakao').addEventListener('click', () => S && openKakao());
 $('#reload').addEventListener('click', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261216-5';
+const BUILD = '20261216-6';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {
