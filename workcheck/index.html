@@ -456,7 +456,7 @@ function tasksView() {
 /* ── 일정 ── */
 let part = 'work';
 function evRow(e, dated) { // dated: 날짜별로 묶지 않은 목록에서는 날짜도 적는다
-  const t = boardTask(e), ro = ME === 'staff' || e.calOnly;
+  const t = boardTask(e), ro = ME === 'staff' || (e.calOnly && !e.uid);
   const when = e.start ? (e.end > e.start ? range(e) : dated ? (e.start.slice(0, 4) !== S.today.slice(0, 4) ? e.start.slice(0, 4) + '년 ' : '') + day(e.start) : '') : e.date || '날짜 미정';
   const inner = [h('b', {}, e.title), h('p', {}, [when, e.time, e.place].filter(Boolean).join(' · ')),
     (e.work || e.client) && h('p', {}, [e.client, e.work].filter(Boolean).join(' · ')),
@@ -467,7 +467,7 @@ function evRow(e, dated) { // dated: 날짜별로 묶지 않은 목록에서는 
   const can = ME !== 'staff' && (!e.calOnly || e.uid);
   return h('div', { class: 'evw' + (e.doneAt ? ' isdone' : '') },
     can && h('button', { type: 'button', class: 'chk', role: 'checkbox', 'aria-checked': String(!!e.doneAt), 'aria-label': e.title + ' 처리', title: e.doneAt ? '처리 취소' : '처리 완료로 옮기기', onclick: () => toggleRow(e, t) }),
-    ro ? h('div', { class: 'ev' }, inner) : h('button', { type: 'button', class: 'ev', title: '일정 수정', onclick: () => openRow(e) }, inner));
+    ro ? h('div', { class: 'ev' }, inner) : h('button', { type: 'button', class: 'ev', title: e.calOnly ? '일정 보기' : '일정 수정', onclick: () => e.calOnly ? openCal(e) : openRow(e) }, inner));
 }
 const boardTask = e => e.id && S.tasks.find(x => x.scope === 'board' && x.boardId === e.id);
 function toggleRow(e, t) {
@@ -478,6 +478,22 @@ function toggleRow(e, t) {
   if (t) { mark(); editTask(t.id, { status: on ? 'done' : 'todo', ack: true }); }
   else send('doneRow', Object.assign({ on }, at), { label: (on ? '처리 ' : '처리 취소 ') + e.title, local: mark });
   toast(on ? '처리업무로 옮겼습니다' : '처리를 취소했습니다');
+}
+/* 완전히 삭제: 업무진행표 행과 MA 캘린더 일정을 함께 지운다(대표만). 캘린더는 맥의 다음 동기화 때 지워진다 */
+const calNote = () => S.mode === 'live' ? 'MA 캘린더에서는 맥의 다음 동기화 때(보통 10분 안) 지워집니다. 맥이 잠들어 있으면 깨어난 뒤 지워집니다.' : '아직 동기화를 시작하지 않아 업무진행표에서만 지워집니다.';
+function killSched(at, title, gone) {
+  send('deleteSched', at, { label: '일정 삭제 ' + title, local: gone });
+  $('#dlg').close(); toast('삭제했습니다. ' + (S.mode === 'live' ? '캘린더에서는 곧 지워집니다' : ''));
+}
+const killBtn = (at, title, gone) => ME === 'boss' && twice('완전히 삭제', '표와 캘린더에서 모두 삭제', () => killSched(at, title, gone));
+const dropRow = e => () => { const not = x => x.id ? x.id !== e.id : !(x.tabYear === e.tabYear && x.rowNo === e.rowNo && x.rowKey === e.rowKey); S.sched = S.sched.filter(not); if (S.undated) S.undated = S.undated.filter(not); if (F.past) F.past = F.past.filter(not); };
+function openCal(e) {
+  openDlg('MA 캘린더 일정',
+    h('p', { style: 'font-weight:700;font-size:17px;margin:12px 0 2px' }, e.title),
+    h('p', { style: 'margin:0;color:var(--gray)' }, [range(e), e.time, e.place].filter(Boolean).join(' · ')),
+    h('p', { style: 'font-size:14px;color:var(--gray)' }, '업무진행표에 올라가지 않은 일정입니다. 내용은 아이폰·맥 캘린더에서 고칩니다. 지우면 캘린더에서도 사라지고 되살릴 수 없습니다. ' + calNote()),
+    h('div', { class: 'btns' }, h('button', { class: 'btn', onclick: () => $('#dlg').close() }, '닫기'),
+      killBtn({ uid: e.uid }, e.title, () => { S.personal = S.personal.filter(x => x.uid !== e.uid); })));
 }
 /* 업무진행표 일정 수정. 앱에서 올린 일정이면 메모·첨부가 있는 업무 창을 연다 */
 function openRow(e) {
@@ -491,6 +507,7 @@ function openRow(e) {
   drawSeg();
   openDlg('업무진행표 일정 수정', e.warn && h('p', { class: 'err' }, '날짜 확인: ' + e.warn + '. 날짜를 확인하고 저장하면 요일을 날짜에 맞게 고칩니다.'),
     h('p', { style: 'font-size:14px;color:var(--gray);margin:16px 0 5px' }, '구분 (이 앱에서만 나뉘고 업무진행표에는 표시되지 않습니다)'), seg, form.el,
+    ME === 'boss' && h('p', { style: 'font-size:14px;color:var(--gray)' }, '[완전히 삭제]는 업무진행표 행과 MA 캘린더 일정을 함께 지웁니다. 되살릴 수 없습니다. ' + calNote()),
     h('p', { style: 'font-size:14px;color:var(--gray)' }, '저장하면 업무진행표의 이 행이 바뀌고, 직원과 표 링크를 가진 사람에게도 보입니다.' + (S.mode === 'live' ? ' MA 캘린더에는 다음 동기화 때 반영됩니다.' : '')),
     h('div', { class: 'btns' }, h('button', { class: 'btn p', onclick: () => {
       let now; try { now = form.get(); } catch (x) { return toast(x.message); }
@@ -510,6 +527,7 @@ function openRow(e) {
         if (now.due) { Object.assign(x, { start: now.due, end: now.end || now.due, warn: '' }); if (S.undated.includes(x)) { S.undated = S.undated.filter(y => y !== x); S.sched.push(x); } }
       } }).then(ok => { if (ok && F.past) lookPast(true); });
     } }, '저장'), h('button', { class: 'btn', onclick: () => $('#dlg').close() }, '취소'),
+      killBtn({ id: e.id, tabYear: e.tabYear, rowNo: e.rowNo, rowKey: e.rowKey }, e.title, dropRow(e)),
       e.linked && twice('업무진행표에서 빼기', '표에서만 빼기 (캘린더에는 남음)', () => { send('hideRow', { id: e.id }, { label: '표에서 빼기 ' + e.title, local: () => { S.sched = S.sched.filter(x => x.id !== e.id); } }); $('#dlg').close(); })));
 }
 function doneList() {
@@ -894,7 +912,8 @@ function openTask(id) {
       t.scope !== 'board' && twice('업무진행표에 등록', '직원과 표 링크를 가진 사람이 봅니다. 등록', async () => reopen(await act('toBoard', { id }, '업무진행표에 등록했습니다'))),
       h('button', { class: 'btn', onclick: () => copyText([
         t.due && range({ start: t.due, end: lastDay(t) }) + (clock(t) ? ' ' + clock(t) : ''), t.title, t.place && '장소: ' + t.place, t.client && '계약처: ' + t.client, t.work && '업무: ' + t.work, t.people.length && '담당: ' + who(t.people)].filter(Boolean).join('\n')) }, '카톡용으로 복사'),
-      twice('삭제', t.scope === 'board' ? '앱에서만 삭제 (표의 행은 남음)' : '첨부까지 삭제', async () => { send('remove', { id }, { label: '삭제 ' + t.title, local: () => { S.tasks = S.tasks.filter(x => x.id !== id); } }); $('#dlg').close(); })));
+      t.scope === 'board' && killBtn({ id: t.boardId }, t.title, () => { S.tasks = S.tasks.filter(x => x.id !== id); S.sched = S.sched.filter(x => x.id !== t.boardId); if (S.undated) S.undated = S.undated.filter(x => x.id !== t.boardId); }),
+      twice(t.scope === 'board' ? '앱에서만 삭제' : '삭제', t.scope === 'board' ? '앱에서만 삭제 (표의 행은 남음)' : '첨부까지 삭제', async () => { send('remove', { id }, { label: '삭제 ' + t.title, local: () => { S.tasks = S.tasks.filter(x => x.id !== id); } }); $('#dlg').close(); })));
 }
 function twice(a, b, fn) { let armed = 0; const e = h('button', { class: 'btn', onclick: () => { if (!armed) { armed = 1; e.textContent = b; e.classList.add('p'); setTimeout(() => { armed = 0; e.textContent = a; e.classList.remove('p'); }, 5000); } else { e.disabled = true; Promise.resolve(fn()).then(() => e.disabled = false); } } }, a); return e; }
 function copyText(t) {
@@ -996,7 +1015,7 @@ function openShortcut() {
 $('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); if (tab !== 'memo') lookPast(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushMemos(); else refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261217-5';
+const BUILD = '20261220-1';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {
