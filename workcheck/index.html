@@ -109,12 +109,21 @@ button.ev:hover{background:var(--mist)}button.ev+button.ev{margin-top:4px}button
 .mrow{display:block;width:100%;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);border-radius:0}
 .mrow b{display:block;font-weight:500}.mrow span{display:block;font-size:14px;color:var(--gray)}
 .mrow[aria-current=true]{background:var(--deep);color:#fff;border-radius:6px;border-color:transparent}.mrow[aria-current=true] span{color:#C6D8CE}
-.medit textarea{display:block;width:100%;min-height:calc(100vh - 300px);border:1px solid var(--line);border-radius:8px;padding:16px;font-size:17px;line-height:1.65;resize:vertical;background:#fff}
+.mbody{display:flex;flex-direction:column;min-height:calc(100vh - 300px);border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 0;cursor:text}
+.mbody:focus-within{border-color:var(--green);box-shadow:0 0 0 2px rgba(31,122,77,.18)}
+.mbody textarea{display:block;width:100%;border:0;outline:0;resize:none;background:none;padding:8px 16px;font-size:17px;line-height:1.65;min-height:44px}
+.mbody textarea:last-child{flex:1 0 auto}
+.mimg{margin:6px 16px;cursor:default}
+.mimg img{display:block;max-width:100%;max-height:80vh;height:auto;border-radius:6px;cursor:zoom-in;background:var(--mist)}
+.mimg .wait{display:grid;place-items:center;min-height:120px;border-radius:6px;background:var(--mist);color:var(--gray);font-size:14px;padding:12px;text-align:center}
+.mimg .ib{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--gray);margin-top:2px}
+.mimg .ib button{min-height:36px;padding:0 4px;color:var(--mid);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.mfiles .file:first-child{border-top:1px solid var(--line)}
+.mbody.over{border-color:var(--green);background:var(--mist)}
 .mbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.mbar .st{margin-left:auto;font-size:14px;color:var(--gray)}
 .mlinks a{display:block;color:var(--mid);padding:6px 0;font-size:15px}
 @media(min-width:960px){.mback{display:none}}
-@media(max-width:959px){.memo{display:block}.memo.open .mside,.memo:not(.open) .medit{display:none}.mlist{max-height:none}.medit textarea{min-height:55vh;resize:none}}
-@media(min-width:960px){.medit textarea{field-sizing:fixed}}
+@media(max-width:959px){.memo{display:block}.memo.open .mside,.memo:not(.open) .medit{display:none}.mlist{max-height:none}.mbody{min-height:55vh}}
 .radio{display:flex;gap:10px;align-items:flex-start;padding:9px 0;cursor:pointer}
 .radio input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--mid)}
 .radio small{display:block;color:var(--gray);font-size:14px}
@@ -218,7 +227,7 @@ $('#dlg').addEventListener('close', () => document.body.append(TOAST));
 const line = p => { const { type, ...o } = p; return h('textarea', Object.assign({ rows: 1 }, o, { class: (o.class || '') + ' grow line' })); };
 const AUTO = window.CSS && CSS.supports('field-sizing', 'content');
 function fit(e) { // 칸 높이를 스스로 맞추지 못하는 브라우저용
-  if (AUTO || !e.offsetParent || (e.closest('.medit') && innerWidth >= 960)) return;
+  if (AUTO || !e.offsetParent) return;
   const box = $('#dlg'), y = scrollY, dy = box.scrollTop;
   e.style.height = 'auto'; e.style.height = e.scrollHeight + e.offsetHeight - e.clientHeight + 'px';
   if (scrollY !== y) scrollTo(0, y); if (box.scrollTop !== dy) box.scrollTop = dy;
@@ -570,13 +579,17 @@ function schedView() {
 const M = new Map(); // 화면의 메모. 아직 저장하지 않은 글(dirty)은 서버에서 온 내용으로 덮지 않는다
 let memoSel = '', memoOpen = false, memoT = 0, memoFrom = null, memoUI = null;
 const cut = (x, n) => x.length > n ? x.slice(0, n) + '…' : x;
-const mTitle = m => cut((m.text.split('\n').find(x => x.trim()) || '새 메모').trim(), 100);
-const mRest = m => { const a = m.text.split('\n').map(x => x.trim()).filter(Boolean); return cut(a[1] || '', 100); };
+const PIC = /^\[\[사진:([a-z0-9]{10})\]\]$/, picLine = id => '[[사진:' + id + ']]';
+const plain = t => t.split('\n').filter(x => !PIC.test(x)).join('\n'); // 글만 (사진 표시 줄 빼고)
+const picIds = t => t.split('\n').map(x => (x.match(PIC) || [])[1]).filter(Boolean);
+const mTitle = m => cut((plain(m.text).split('\n').find(x => x.trim()) || (picIds(m.text).length ? '사진 메모' : '새 메모')).trim(), 100);
+const mRest = m => { const a = plain(m.text).split('\n').map(x => x.trim()).filter(Boolean); return cut(a[1] || '', 100); };
 function mergeMemos() {
   if (!S || !S.memos || memoFrom === S.memos) return;
   memoFrom = S.memos;
   const seen = new Set();
-  S.memos.forEach(x => { seen.add(x.id); const m = M.get(x.id); if (m && (m.dirty || m.queued)) { m.pin = x.pin; m.share = x.share; m.deleted = x.deleted; } else M.set(x.id, Object.assign(m || {}, x)); });
+  S.memos.forEach(x => { seen.add(x.id); const m = M.get(x.id), up = ((m && m.files) || []).filter(f => f.up && !(x.files || []).some(y => y.id === f.id)); // 올리는 중인 파일은 남긴다
+    if (m && (m.dirty || m.queued)) { m.pin = x.pin; m.share = x.share; m.deleted = x.deleted; m.files = (x.files || []).concat(up); } else M.set(x.id, Object.assign(m || {}, x, { files: (x.files || []).concat(up) })); });
   M.forEach((m, id) => { if (!seen.has(id) && !m.dirty && !m.queued && m.rev) M.delete(id); });
 }
 function saveMemo(id) {
@@ -604,32 +617,135 @@ function setMemo(m, patch) {
 const flushMemos = () => M.forEach(m => saveMemo(m.id));
 function newMemo() {
   let m = [...M.values()].find(x => !x.rev && !x.text.trim());
-  if (!m) { m = { id: newId(), by: ME, text: '', rev: '', pin: '', share: '', updated: stamp(), deleted: '' }; M.set(m.id, m); }
-  memoSel = m.id; memoOpen = true; F.q = $('#fq').value = ''; render(); memoUI.ta.focus();
+  if (!m) { m = { id: newId(), by: ME, text: '', rev: '', pin: '', share: '', updated: stamp(), deleted: '', files: [] }; M.set(m.id, m); }
+  memoSel = m.id; memoOpen = true; F.q = $('#fq').value = ''; render(); memoUI.body.querySelector('textarea').focus();
+}
+/* 메모 본문: 글 칸과 사진이 번갈아 놓인다. 저장할 때는 사진 자리를 [[사진:ID]] 한 줄로 적는다 */
+const MIMG = new Map(); // 사진 ID → 화면에 띄울 주소
+let imgChain = Promise.resolve();
+function picURL(f) { // 원본은 한 장씩 차례로 불러온다
+  if (MIMG.has(f.id)) return Promise.resolve(MIMG.get(f.id));
+  const p = imgChain.then(async () => {
+    const r = await call('file', { id: f.id }), bin = atob(r.data), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+    const u = URL.createObjectURL(new Blob([a], { type: r.mime })); MIMG.set(f.id, u); return u;
+  });
+  imgChain = p.catch(() => {}); MIMG.set(f.id, p); return p;
+}
+function memoFile(id) { for (const m of M.values()) { const f = (m.files || []).find(x => x.id === id); if (f) return f; } }
+function picBox(id) {
+  const f = memoFile(id), fig = h('figure', { class: 'mimg', 'data-pic': id, contenteditable: 'false' });
+  const show = u => { const img = h('img', { src: u, alt: (f && f.name) || '사진', onclick: () => viewPic(id) }); fig.replaceChildren(img, bar()); };
+  const bar = () => h('div', { class: 'ib' }, h('span', {}, f && f.fail ? '올리지 못함 · 위 [다시 저장]을 누르세요' : f && f.up ? '올리는 중' : ''),
+    h('button', { type: 'button', onclick: () => viewPic(id) }, '크게 보기'), h('button', { type: 'button', onclick: () => unPic(fig) }, '메모에서 빼기'));
+  const v = MIMG.get(id);
+  if (typeof v === 'string') show(v);
+  else if (!f) fig.replaceChildren(h('div', { class: 'wait' }, '사진을 찾을 수 없습니다'), bar());
+  else { fig.replaceChildren(h('div', { class: 'wait' }, '사진 불러오는 중'), bar()); picURL(f).then(show, () => fig.replaceChildren(h('div', { class: 'wait' }, '사진을 불러오지 못했습니다. 새로고침해 보세요'), bar())); }
+  return fig;
+}
+function viewPic(id) { const f = memoFile(id), u = MIMG.get(id); if (typeof u === 'string') showPic(u, (f && f.name) || '사진.jpg'); }
+function showPic(url, name) {
+  const save = () => { const l = h('a', { href: url, download: name }); document.querySelector('.view').append(l); l.click(); l.remove(); };
+  const pic = h('img', { src: url, alt: name }), box = h('div', { class: 'vi' }, pic), big = h('button', { class: 'btn', onclick: () => { big.textContent = box.classList.toggle('big') ? '화면에 맞추기' : '크게 보기'; box.scrollTo(0, 0); } }, '크게 보기');
+  const v = h('dialog', { class: 'view', 'aria-label': name }, h('div', { class: 'vh' }, h('span', {}, name), big, h('button', { class: 'btn', onclick: save }, '내려받기'), h('button', { class: 'btn', onclick: () => v.close() }, '닫기')), box);
+  v.addEventListener('close', () => v.remove());
+  TOAST.hidden = true; document.body.append(v); v.showModal(); v.querySelectorAll('button')[2].focus();
+}
+const segTA = v => h('textarea', { class: 'grow', rows: 1, 'aria-label': '메모 내용', value: v });
+function buildBody(text) { // 글 → 칸들
+  const out = [], buf = [];
+  text.split('\n').forEach(x => { const k = x.match(PIC); if (!k) return buf.push(x); out.push(segTA(buf.splice(0).join('\n')), picBox(k[1])); });
+  out.push(segTA(buf.join('\n')));
+  const b = memoUI.body; b.replaceChildren(...out); memoUI.text = text;
+  const tas = b.querySelectorAll('textarea'); tas[0].placeholder = tas.length === 1 ? '첫 줄이 제목이 됩니다. 쓰는 대로 저장됩니다. 사진은 붙여넣으면 바로 들어갑니다.' : '';
+  requestAnimationFrame(fitAll);
+}
+const bodyText = () => [...memoUI.body.children].map(x => x.tagName === 'TEXTAREA' ? x.value : picLine(x.dataset.pic)).join('\n');
+function memoTyped() {
+  const m = M.get(memoSel); if (!m) return;
+  m.text = memoUI.text = bodyText(); m.dirty = true; m.updated = stamp(); drawMemo(); clearTimeout(memoT); memoT = setTimeout(flushMemos, 1200);
+}
+function unPic(fig) { // 사진을 글에서 뺀다. 파일은 아래 '첨부'에 남는다
+  const a = fig.previousElementSibling, b = fig.nextElementSibling, at = a.value.length;
+  a.value = a.value + (a.value && b.value ? '\n' : '') + b.value; b.remove(); fig.remove(); memoTyped(); a.focus(); a.setSelectionRange(at, at); fit(a);
+  toast('메모에서 뺐습니다. 아래 첨부에 남아 있습니다');
+}
+let lastSeg = null; // 마지막으로 쓰던 글 칸과 커서
+function putPic(id) { // 커서 자리에 사진을 넣는다
+  const b = memoUI.body; let ta = lastSeg && b.contains(lastSeg.ta) ? lastSeg.ta : null, s, e;
+  if (ta) { s = ta === document.activeElement ? ta.selectionStart : lastSeg.s; e = ta === document.activeElement ? ta.selectionEnd : lastSeg.e; } else { ta = b.lastElementChild; s = e = ta.value.length; }
+  const before = ta.value.slice(0, s).replace(/\n$/, ''), after = ta.value.slice(e).replace(/^\n/, '');
+  ta.value = before; const next = segTA(after); ta.after(picBox(id), next);
+  memoTyped(); // 글을 먼저 맞춘 뒤 커서를 옮긴다(옮길 때 저장이 돌아도 사진이 사라지지 않게)
+  next.focus(); next.setSelectionRange(0, 0); lastSeg = { ta: next, s: 0, e: 0 };
+  b.querySelectorAll('textarea').forEach((x, i) => x.placeholder = ''); fitAll();
+}
+const isPic = f => /^image\/(png|jpe?g|gif|webp|bmp|heic|heif)$/.test(f.type);
+function shrink(f) { // 큰 사진은 긴 변 2400픽셀로 줄여 올린다. 읽을 수 없는 사진은 null
+  return new Promise(ok => {
+    const u = URL.createObjectURL(f), i = new Image();
+    i.onerror = () => { URL.revokeObjectURL(u); ok(null); };
+    i.onload = () => {
+      URL.revokeObjectURL(u);
+      const k = Math.min(1, 2400 / Math.max(i.naturalWidth, i.naturalHeight));
+      if (f.type === 'image/gif' || (k === 1 && f.size <= 1.5 * 1048576 && /png|jpe?g|webp/.test(f.type))) return ok(f);
+      const c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height);
+      c.toBlob(bl => ok(bl ? new File([bl], (f.name || '사진').replace(/\.[^.]*$/, '') + '.jpg', { type: 'image/jpeg' }) : f), 'image/jpeg', .85);
+    };
+    i.src = u;
+  });
+}
+async function memoAdd(files) { // 사진은 본문 커서 자리에, 다른 파일은 아래 첨부에
+  const m = M.get(memoSel); if (!m) return;
+  for (const f0 of [...files]) {
+    if (!f0.size) { toast((f0.name || '파일') + ': 빈 파일입니다'); continue; }
+    let f = f0, inline = false;
+    if (isPic(f0)) { const x = await shrink(f0); if (x) { f = x; inline = true; } }
+    if (f.size > MAX) { toast((f0.name || '파일') + ': 10MB가 넘습니다. 드라이브 등에 올리고 링크를 적어 주세요.'); continue; }
+    const id = newId(), name = f0.name && f.name !== 'image.png' ? f.name : inline ? '붙여넣은 사진 ' + stamp().replace(/[: ]/g, '-') + (f.type === 'image/jpeg' ? '.jpg' : '.png') : f.name || '파일';
+    const rec = { id, kind: 'file', name, size: f.size, mime: f.type, up: 1, by: ME };
+    (m.files = m.files || []).push(rec);
+    if (inline) { MIMG.set(id, URL.createObjectURL(f)); putPic(id); }
+    if (!inline) memoTyped(); saveMemo(m.id); // 메모를 먼저 저장해야 첨부가 붙는다
+    const memoId = m.id;
+    send('attach', null, { label: '메모 첨부 ' + name, make: async () => ({ memoId, id, name, mime: f.type, data: await b64(f), thumb: await thumbOf(f) }) })
+      .then(r => { rec.fail = !r; if (r) rec.up = 0; drawMemo(true); });
+    drawMemo(true);
+  }
 }
 function memoView() {
   const ui = memoUI || (memoUI = (() => {
     const u = { id: null };
-    u.ta = h('textarea', { class: 'grow', 'aria-label': '메모 내용', maxlength: 40000, placeholder: '첫 줄이 제목이 됩니다. 쓰는 대로 저장됩니다.', oninput: () => {
-      const m = M.get(memoSel); if (!m) return;
-      m.text = u.ta.value; m.dirty = true; m.updated = stamp(); drawMemo(); clearTimeout(memoT); memoT = setTimeout(flushMemos, 1200);
-    }, onblur: flushMemos });
-    u.list = h('div', { class: 'mlist' }); u.bar = h('div', { class: 'mbar' }); u.links = h('div', { class: 'mlinks' }); u.none = h('p', { class: 'empty' }, '왼쪽에서 메모를 고르거나 [새 메모]를 누르세요.');
+    u.body = h('div', { class: 'mbody', oninput: e => { if (e.target.tagName === 'TEXTAREA') memoTyped(); }, onfocusout: flushMemos,
+      onclick: e => { if (e.target === u.body) { const t = u.body.lastElementChild; t.focus(); t.setSelectionRange(t.value.length, t.value.length); } } });
+    const keep = e => { if (e.target.tagName === 'TEXTAREA') lastSeg = { ta: e.target, s: e.target.selectionStart, e: e.target.selectionEnd }; };
+    ['keyup', 'mouseup', 'focusin', 'input', 'select'].forEach(k => u.body.addEventListener(k, keep));
+    u.body.addEventListener('keydown', e => { // 사진 바로 뒤에서 지우기를 누르면 사진을 뺄지 묻는 대신 위 글로 커서만 옮긴다
+      const t = e.target; if (e.key !== 'Backspace' || t.tagName !== 'TEXTAREA' || t.selectionStart || t.selectionEnd || !t.previousElementSibling) return;
+      e.preventDefault(); const a = t.previousElementSibling.previousElementSibling; a.focus(); a.setSelectionRange(a.value.length, a.value.length); toast('사진을 지우려면 사진 아래 [메모에서 빼기]를 누르세요');
+    });
+    u.body.addEventListener('paste', e => { const f = e.clipboardData && e.clipboardData.files; if (f && f.length) { e.preventDefault(); keep(e); memoAdd(f); } });
+    ['dragenter', 'dragover'].forEach(k => u.body.addEventListener(k, e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); u.body.classList.add('over'); } }));
+    ['dragleave', 'drop'].forEach(k => u.body.addEventListener(k, () => u.body.classList.remove('over')));
+    u.body.addEventListener('drop', e => { if (e.dataTransfer.files.length) { e.preventDefault(); if (e.target.tagName === 'TEXTAREA') lastSeg = { ta: e.target, s: e.target.value.length, e: e.target.value.length }; memoAdd(e.dataTransfer.files); } });
+    u.pick = h('input', { type: 'file', multiple: true, hidden: true, onchange: () => { memoAdd(u.pick.files).finally(() => u.pick.value = ''); } });
+    u.list = h('div', { class: 'mlist' }); u.bar = h('div', { class: 'mbar' }); u.links = h('div', { class: 'mlinks' }); u.files = h('div', { class: 'mfiles' }); u.none = h('p', { class: 'empty' }, '왼쪽에서 메모를 고르거나 [새 메모]를 누르세요.');
     u.side = h('div', { class: 'mside' }, h('div', { class: 'btns', style: 'margin-bottom:8px' }, h('button', { type: 'button', class: 'btn p', onclick: newMemo }, '새 메모')), h('div', { class: 'mfail' }), u.list);
-    u.edit = h('div', { class: 'medit' }, u.none, u.bar, u.ta, u.links);
+    u.edit = h('div', { class: 'medit' }, u.none, u.bar, u.body, u.pick, u.files, u.links);
     u.root = h('section', { class: 'memo' }, u.side, u.edit);
     return u;
   })());
   drawMemo();
   return ui.root;
 }
-function drawMemo() {
+function drawMemo(filesToo) {
   const u = memoUI, all = [...M.values()].filter(m => m.rev || m.text.trim() || m.id === memoSel), ws = F.q.toLowerCase().split(/\s+/).filter(Boolean);
   const sort = a => a.sort((x, y) => (y.pin || '').localeCompare(x.pin || '') || y.updated.localeCompare(x.updated));
-  const live = sort(all.filter(m => !m.deleted && ws.every(w => m.text.toLowerCase().includes(w)))), gone = sort(all.filter(m => m.deleted));
+  const live = sort(all.filter(m => !m.deleted && ws.every(w => (plain(m.text) + ' ' + (m.files || []).map(f => f.name).join(' ')).toLowerCase().includes(w)))), gone = sort(all.filter(m => m.deleted));
   const ok = M.get(memoSel); if (!ok || ok.deleted) { memoSel = innerWidth >= 960 && live[0] ? live[0].id : ''; if (!memoSel) memoOpen = false; }
   const row = m => h('button', { type: 'button', class: 'mrow', 'aria-current': String(m.id === memoSel), onclick: () => { flushMemos(); memoSel = m.id; memoOpen = true; drawMemo(); if (innerWidth < 960) scrollTo(0, 0); } },
-    h('b', {}, (m.pin ? '★ ' : '') + mTitle(m)), h('span', {}, [m.updated.slice(0, 10) === S.today ? m.updated.slice(11) : md(m.updated.slice(0, 10)), m.by !== ME ? NAME[m.by] + ' 메모' : m.share ? '함께 보기' : '', mRest(m)].filter(Boolean).join(' · ')));
+    h('b', {}, (m.pin ? '★ ' : '') + mTitle(m)), h('span', {}, [m.updated.slice(0, 10) === S.today ? m.updated.slice(11) : md(m.updated.slice(0, 10)), m.by !== ME ? NAME[m.by] + ' 메모' : m.share ? '함께 보기' : '', (m.files || []).length ? '첨부 ' + m.files.length : '', mRest(m)].filter(Boolean).join(' · ')));
   const open = u.list.querySelector('details')?.open, top = u.list.scrollTop;
   u.list.replaceChildren(...(live.length ? live.map(row) : [h('p', { class: 'empty' }, ws.length ? '찾는 메모가 없습니다.' : '아직 메모가 없습니다.')]),
     gone.length ? h('details', { open }, h('summary', {}, '최근 삭제 ' + gone.length + '건'), h('p', { style: 'font-size:14px;color:var(--gray);margin:0 0 6px' }, '지운 지 30일이 지나면 되살릴 수 없습니다.'),
@@ -638,17 +754,24 @@ function drawMemo() {
   u.side.querySelector('.mfail').replaceChildren(...failBox());
   u.root.classList.toggle('open', memoOpen && !!memoSel);
   const m = M.get(memoSel);
-  u.none.hidden = !!m; u.bar.hidden = u.ta.hidden = u.links.hidden = !m;
+  u.none.hidden = !!m; u.bar.hidden = u.body.hidden = u.links.hidden = u.files.hidden = !m;
   if (!m) { u.id = null; return; }
-  if (u.id !== m.id || u.ta.value !== m.text) { const same = u.id === m.id, at = u.ta.selectionStart; u.ta.value = m.text; u.id = m.id; requestAnimationFrame(() => fit(u.ta)); if (same && document.activeElement === u.ta) u.ta.setSelectionRange(at, at); }
+  if (u.id !== m.id || u.text !== m.text) { // 다른 메모를 열었거나 서버에서 바뀐 글이 왔다
+    const same = u.id === m.id, tas = [...u.body.querySelectorAll('textarea')], fi = tas.indexOf(document.activeElement), at = fi >= 0 ? tas[fi].selectionStart : 0;
+    u.id = m.id; buildBody(m.text); lastSeg = null; filesToo = true;
+    const t2 = u.body.querySelectorAll('textarea')[fi]; if (same && t2) { t2.focus(); t2.setSelectionRange(at, at); }
+  } else if (filesToo) u.body.querySelectorAll('.mimg').forEach(x => { const f = memoFile(x.dataset.pic), s = x.querySelector('.ib span'); if (s) s.textContent = f && f.fail ? '올리지 못함 · 위 [다시 저장]을 누르세요' : f && f.up ? '올리는 중' : ''; });
   const mine = m.by === ME, state = m.dirty ? (writes ? '저장 중' : '쓰는 중') : m.rev ? '저장됨' : '';
   const sig = [m.id, m.pin, m.share, mine].join();
+  const fsig = m.id + (m.files || []).map(f => f.id + f.up + f.fail).join() + picIds(m.text).join();
+  if (u.fsig !== fsig) { u.fsig = fsig; drawMemoFiles(m); }
   if (u.sig !== sig) { // 쓰는 동안 버튼을 다시 만들지 않는다
     u.sig = sig;
     u.bar.replaceChildren(h('button', { type: 'button', class: 'btn mback', onclick: () => { flushMemos(); memoOpen = false; drawMemo(); } }, '목록'),
       mine && h('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!m.pin), onclick: () => setMemo(M.get(memoSel), { pin: !m.pin }) }, m.pin ? '★ 고정됨' : '위에 고정'),
       mine && h('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!m.share), onclick: () => { const on = !m.share; setMemo(M.get(memoSel), { share: on }); toast(on ? NAME[OTHER] + '도 보고 고칠 수 있습니다' : '다시 혼자 봅니다'); } }, m.share ? NAME[OTHER] + '과 함께 보는 중' : NAME[OTHER] + '과 함께 보기'),
-      h('button', { type: 'button', class: 'btn', onclick: () => { const x = M.get(memoSel), a = x.text.split('\n'), i = a.findIndex(y => y.trim()); if (i < 0) return toast('메모를 먼저 적어 주세요'); const t = a[i].trim(), due = findDue(t, S.today); openNew({ title: t.slice(0, 200), note: (t.length > 200 ? t + '\n' : '') + a.slice(i + 1).join('\n').trim().slice(0, 3800), due, time: due ? findTime(t) : '' }); } }, '업무로 만들기'),
+      h('button', { type: 'button', class: 'btn', onclick: () => u.pick.click() }, '사진·파일 추가'),
+      h('button', { type: 'button', class: 'btn', onclick: () => { const x = M.get(memoSel), a = x.text.split('\n').map(y => PIC.test(y) ? '(사진)' : y), i = a.findIndex(y => y.trim()); if (i < 0) return toast('메모를 먼저 적어 주세요'); const t = a[i].trim(), due = findDue(t, S.today); openNew({ title: t.slice(0, 200), note: (t.length > 200 ? t + '\n' : '') + a.slice(i + 1).join('\n').trim().slice(0, 3800), due, time: due ? findTime(t) : '' }); } }, '업무로 만들기'),
       mine && twice('삭제', '정말 삭제', () => { const x = M.get(memoSel); if (!x.rev && !x.queued) { M.delete(x.id); drawMemo(); } else setMemo(x, { deleted: true }); memoOpen = false; drawMemo(); }) || '',
       u.st = h('span', { class: 'st', role: 'status' }));
     [...u.bar.childNodes].forEach(x => { if (x.nodeType === 3) x.remove(); });
@@ -656,6 +779,21 @@ function drawMemo() {
   u.st.textContent = state;
   const urls = [...new Set(m.text.match(/https?:\/\/[^\s<>"')\]]+/g) || [])].slice(0, 20), key = urls.join(' ');
   if (u.urls !== key) { u.urls = key; u.links.replaceChildren(...(urls.length ? [h('p', { style: 'margin:12px 0 2px;font-size:14px;color:var(--gray)' }, '메모 속 링크'), ...urls.map(x => h('a', { href: x, target: '_blank', rel: 'noopener noreferrer' }, x))] : [])); }
+}
+
+function drawMemoFiles(m) { // 본문에 없는 첨부(파일, 메모에서 뺀 사진)
+  const shown = new Set(picIds(m.text)), rest = (m.files || []).filter(f => !shown.has(f.id));
+  memoUI.files.replaceChildren(...(rest.length ? [h('p', { style: 'margin:14px 0 4px;font-size:14px;color:var(--gray)' }, '첨부 ' + rest.length + '개 · 사진은 [메모에 넣기]로 본문에 다시 넣을 수 있습니다'),
+    ...rest.map(f => {
+      const ty = (f.name.split('.').pop() || '파일').slice(0, 4).toUpperCase(), label = [h('span', { class: 'ty' }, ty), h('span', { style: 'min-width:0' }, h('b', {}, f.name), h('small', {}, f.fail ? '올리지 못함' : f.up ? '올리는 중' : size(f.size)))];
+      let armed = 0; const del = h('button', { type: 'button', class: 'x', onclick: () => {
+        if (!armed) { armed = 1; del.textContent = '정말 삭제'; setTimeout(() => { armed = 0; del.textContent = '삭제'; }, 4000); return; }
+        send('detach', { id: f.id }, { label: '첨부 삭제 ' + f.name, local: () => { const x = M.get(m.id); if (x) x.files = x.files.filter(y => y.id !== f.id); } }).then(() => drawMemo(true));
+        drawMemo(true);
+      } }, '삭제');
+      return h('div', { class: 'file' }, f.up ? h('span', { class: 'open' }, label) : h('button', { type: 'button', class: 'open', onclick: e => isPic(f.mime ? { type: f.mime } : {}) && typeof MIMG.get(f.id) === 'string' ? viewPic(f.id) : openFile(f, e.currentTarget) }, label),
+        isPic({ type: f.mime }) && !f.up && h('button', { type: 'button', class: 'x', onclick: () => putPic(f.id) }, '메모에 넣기'), !f.up && del);
+    })] : []));
 }
 
 /* ── 확인 (대표) ── */
@@ -1015,7 +1153,7 @@ function openShortcut() {
 $('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); if (tab !== 'memo') lookPast(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushMemos(); else refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261220-1';
+const BUILD = '20261221-1';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {
