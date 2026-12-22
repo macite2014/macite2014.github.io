@@ -3,9 +3,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; manifest-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
-<meta name="apple-mobile-web-app-title" content="업무체크"><meta name="theme-color" content="#0E3B29">
+<meta name="apple-mobile-web-app-title" content="MAffice"><meta name="theme-color" content="#0E3B29">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
-<title>업무체크</title>
+<title>MAffice 마피스</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{--green:#3CA86C;--deep:#0E3B29;--mid:#217A51;--ink:#141A17;--mist:#F1F5F2;--line:#DDE4DF;--gray:#5F6B64;--bg:#fff}
@@ -20,7 +20,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .wrap{max-width:1180px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:12px}
 .brand b{font-size:19px;font-weight:700}
-.brand .name{margin-right:auto;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}.brand .sync{font-size:13px;color:#C6D8CE}
+.brand .name{margin-right:auto;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap}.brand .sync{font-size:13px;color:#C6D8CE}.brand .name b small{margin-left:6px;font-size:13px;font-weight:500;color:#C6D8CE;letter-spacing:0}
 .brand button{min-height:40px;padding:0 12px;border:1px solid #4A6F5E;border-radius:6px;font-size:14px}
 .add{margin-top:14px;background:#fff;color:var(--ink);border-radius:8px;padding:6px}
 .add .row{display:flex;gap:6px}
@@ -163,9 +163,10 @@ dialog::backdrop{background:rgba(14,59,41,.5)}
 }
 @media(max-width:959px){.split>.side{display:none}main{padding-inline:20px}.add:not(.has) .opts>.chips,.add:not(.has) #qDue{display:none}.chips button{padding:0 9px}}
 @media(max-width:430px){.brand{gap:8px}.brand .name{display:block}.brand .name b,.brand .sync{display:block}.brand button{padding:0 9px;white-space:nowrap}.grid2{grid-template-columns:1fr}.when .in{padding-inline:8px}.go{padding:0 15px}#full{margin-left:0}nav button{padding:0 10px}}
+@media(max-width:359px){.brand .name b small{display:none}}
 </style></head><body>
 <header class="top"><div class="wrap">
-  <div class="brand"><div class="name"><b>업무체크</b><span class="sync" id="sync">불러오는 중</span></div><button id="cut" type="button" hidden>바로가기 만들기</button><button id="reload" type="button">새로고침</button></div>
+  <div class="brand"><div class="name"><b>MAffice<small>마피스</small></b><span class="sync" id="sync">불러오는 중</span></div><button id="cut" type="button" hidden>바로가기 만들기</button><button id="reload" type="button">새로고침</button></div>
   <form class="add" id="add" hidden>
     <div class="row"><textarea class="grow line" id="q" rows="1" maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="빠른 등록 (예: 금요일까지 견적서)" aria-label="내용"></textarea><button class="go">등록</button></div>
     <div class="opts"><span id="qOwner"></span><input type="date" id="qDue" aria-label="날짜"><button type="button" class="link" id="full">자세히 입력</button><button type="button" class="link" id="kakao">카톡 붙여넣기</button></div>
@@ -1132,20 +1133,20 @@ function openShortcut() {
   if (KAKAO) body = [h('p', {}, '카톡 안에서는 바로가기를 만들 수 없습니다. 먼저 ' + (IOS ? '사파리' : '인터넷 앱') + '로 열고, 거기서 [바로가기 만들기]를 다시 눌러 주세요.'),
     h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn p', onclick: () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url); } }, IOS ? '사파리로 열기' : '인터넷 앱으로 열기'), copy)];
   else if (IOS) body = [h('p', {}, '아이폰은 버튼 하나로 만들 수 없어 아래 순서로 추가합니다.'),
-    steps(['화면 아래나 위의 공유 버튼(네모에서 화살표가 올라가는 모양)을 누릅니다.', '목록을 내려 [홈 화면에 추가]를 누릅니다.', '[추가]를 누르면 홈 화면에 업무체크 아이콘이 생깁니다.']),
+    steps(['화면 아래나 위의 공유 버튼(네모에서 화살표가 올라가는 모양)을 누릅니다.', '목록을 내려 [홈 화면에 추가]를 누릅니다.', '[추가]를 누르면 홈 화면에 MAffice 아이콘이 생깁니다.']),
     h('p', {}, '[홈 화면에 추가]가 없으면 링크를 복사해 사파리에서 열어 주세요.'), h('div', { class: 'btns' }, copy)];
-  else if (DROID) body = install ? [h('p', {}, '홈 화면에 업무체크 아이콘을 만듭니다.'), h('div', { class: 'btns' }, install, copy)]
+  else if (DROID) body = install ? [h('p', {}, '홈 화면에 MAffice 아이콘을 만듭니다.'), h('div', { class: 'btns' }, install, copy)]
     : [h('p', {}, '아래 순서로 추가합니다.'), steps(['브라우저 오른쪽 위나 아래의 메뉴(점 세 개 또는 줄 세 개)를 누릅니다.', '[홈 화면에 추가] 또는 [현재 페이지 추가]를 누릅니다.', '[추가]를 누릅니다.']), h('div', { class: 'btns' }, copy)];
   else {
     const file = h('button', { type: 'button', class: 'btn' + (install ? '' : ' p'), onclick: () => {
       const x = url.replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const t = MAC ? '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>URL</key><string>' + x + '</string></dict></plist>\n' : '[InternetShortcut]\r\nURL=' + url + '\r\n';
-      const o = URL.createObjectURL(new Blob([t], { type: 'application/octet-stream' })), l = h('a', { href: o, download: '업무체크.' + (MAC ? 'webloc' : 'url') });
+      const o = URL.createObjectURL(new Blob([t], { type: 'application/octet-stream' })), l = h('a', { href: o, download: 'MAffice.' + (MAC ? 'webloc' : 'url') });
       $('#dlg').append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(o), 30000);
       toast('다운로드 폴더에 받았습니다. 바탕화면으로 끌어다 놓으세요.');
     } }, '바탕화면용 파일 받기');
-    body = [install && h('p', {}, h('b', {}, '앱으로 설치'), h('br'), '업무체크가 별도 창으로 열리고 ' + (MAC ? 'Dock과 Launchpad' : '작업 표시줄과 시작 메뉴') + '에서 찾을 수 있습니다.'),
-      h('p', {}, h('b', {}, '바탕화면용 파일 받기'), h('br'), '"업무체크" 파일을 받아 바탕화면으로 옮기면 두 번 눌러 열 수 있습니다.'),
+    body = [install && h('p', {}, h('b', {}, '앱으로 설치'), h('br'), 'MAffice가 별도 창으로 열리고 ' + (MAC ? 'Dock과 Launchpad' : '작업 표시줄과 시작 메뉴') + '에서 찾을 수 있습니다.'),
+      h('p', {}, h('b', {}, '바탕화면용 파일 받기'), h('br'), '"MAffice" 파일을 받아 바탕화면으로 옮기면 두 번 눌러 열 수 있습니다.'),
       h('div', { class: 'btns' }, install, file, copy)];
   }
   openDlg('바로가기 만들기', h('div', { style: 'padding-top:14px' }, body, warn));
@@ -1153,7 +1154,7 @@ function openShortcut() {
 $('#fq').addEventListener('input', () => { F.q = $('#fq').value; if (S) { render(); if (tab !== 'memo') lookPast(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushMemos(); else refresh(); });
 /* 새 화면이 배포되면 알려준다: 열어 둔 탭은 저절로 바뀌지 않는다 */
-const BUILD = '20261221-1';
+const BUILD = '20261222-1';
 async function checkBuild() {
   if (document.hidden || $('#newver')) return;
   try {

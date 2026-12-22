@@ -1,6 +1,6 @@
 {
- "name": "업무체크",
- "short_name": "업무체크",
+ "name": "MAffice (마피스)",
+ "short_name": "MAffice",
  "lang": "ko",
  "id": "/workcheck/",
  "start_url": "./",
