@@ -147,6 +147,22 @@ main{flex:1;min-height:0;padding:8px max(10px,env(safe-area-inset-right,0px)) ma
 .realbox{display:flex;gap:8px;align-items:center}
 .realbox img{height:clamp(40px,13vh,70px);width:auto;background:#fff;border-radius:10px}
 /* about */
+/* 과학관 소개 한 페이지 */
+.ab{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--paper);color:var(--ink);border-radius:18px;font-size:15px;line-height:1.6;word-break:keep-all}
+.ab h3{font:400 20px/1.3 "Jua",sans-serif;color:#1f5f66;margin:0 0 6px}.ab h4{font:400 15px/1.3 "Jua",sans-serif;margin:10px 0 6px}.ab p{margin:0 0 10px}.ab section{padding:16px 20px 6px}.ab ul{list-style:none;margin:0;padding:0}
+.abh{position:relative;height:clamp(150px,52vh,300px)}.abh img{width:100%;height:100%;object-fit:cover;display:block}
+.abh div{position:absolute;inset:auto 0 0;padding:44px 20px 14px;color:#fff;background:linear-gradient(transparent,rgba(10,40,44,.88))}.abh h2{font:400 clamp(22px,7vh,34px)/1.2 "Jua",sans-serif;margin:0}.abh p{margin:4px 0 0}
+.abn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#e6f1ec;text-align:center;padding:12px 8px}.abn b{display:block;font:400 clamp(20px,6.4vh,30px)/1.1 "Jua",sans-serif;color:#1f5f66}.abn span{font-size:13px}
+.ab2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ab dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 8px}.ab dt{color:#4d6264}.ab dd{margin:0}
+.abl li{display:grid;grid-template-columns:7.5em 1fr 4em;gap:10px;align-items:center;padding:3px 0}.abl i{height:14px;border-radius:7px;background:#e3ebe8;overflow:hidden}.abl u{display:block;height:100%;border-radius:7px;background:#2f7f86}.abl b{text-align:right;font-weight:700}
+.abc{display:flex;flex-wrap:wrap;gap:6px}.abc li{background:#e6f1ec;border-radius:999px;padding:3px 12px}.abc.one li{background:#fbe3d3}.abc li.me{background:var(--reed);font-weight:700}
+.ab .note{font-size:13px;color:#4d6264}.abf{border-top:1px solid #d8e2de;margin-top:10px}.abf .row{margin-bottom:12px}.abf a:not(.btn){color:#1f5f66}.ab .link{color:#1f5f66;min-height:44px}
+.abn sup{font-size:.55em;line-height:0}
+a.btn{text-decoration:none}
+@media (max-height:385px){.panel.home{gap:6px;padding:8px 12px}.panel.home h2{font-size:26px}.panel.home .btn{min-height:44px;font-size:16px;padding:6px 10px}.panel.home .btn.big{min-height:54px;font-size:19px}}
+.btn small{font-size:.72em;opacity:.8}
+@media (max-width:640px){.ab2{grid-template-columns:1fr}.abn{grid-template-columns:1fr 1fr;gap:10px}}
+
 .photo{position:relative;height:100%;border-radius:18px;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover;display:block}
 .photo .tiles{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -422,7 +438,8 @@ function homeV(){$('#ttl').textContent='칸의 화포천 탐험';const n=G.clear
 view.innerHTML=`<div class="split">${stageHTML({bg:'wetland',a:[{i:'mini',x:4,b:8,h:58,tap:1},{i:'khan',x:38,b:8,h:66,tap:1},{i:'minidad',x:70,b:8,h:66,tap:1}]},'칸과 친구들을 눌러 인사해 보세요!')}
 <div class="panel home"><h2>아기독수리 칸의<br>화포천 탐험</h2><p style="font-size:clamp(13px,3.8vh,16px)">화포천습지과학관에 온 걸 환영해! 나랑 같이 다섯 곳을 탐험해 볼래?</p>
 <button class="btn acc big block" data-go="tour"><img src="${IMG('khan')}" alt="">${n===5?'기념품 받으러 가기':n?`투어 이어하기 (${n}/5)`:'칸과 함께하는<br>과학관 투어'}</button>
-<div class="row"><button class="btn" data-go="story">화포천 동화 보기</button><button class="btn alt" data-go="about">과학관 소개</button></div></div></div>`;
+<div class="row"><button class="btn" data-go="story">화포천 동화 보기</button><button class="btn alt" data-go="about">과학관 소개</button></div>
+<a class="btn alt block" href="${VR_URL}" target="_blank" rel="noopener" aria-label="과학관투어, VR 화면이 새 창에서 열려요">과학관투어 <small>VR로 둘러보기</small></a></div></div>`;
 const HI={khan:['c_khan','우와! 빨리 날고 싶어요!','cheer'],mini:['c_mini','아빠! 여기 작은 독수리가 쓰러져 있어요!','wave'],minidad:['c_minidad','여긴 한국의 화포천이야.','wave']};
 view.querySelectorAll('.stage .actor').forEach(a=>a.onclick=()=>{const r=a.querySelector('.rig'),ch=r.dataset.ch,h=HI[ch];play(h[0],null,null,r);react(h[2],2400,`.stage .rig[data-ch="${ch}"]`);view.querySelector('.cap').textContent=h[1]});
 setTimeout(()=>react('wave',2400,'.stage .rig[data-ch="mini"]'),600)}
@@ -439,9 +456,21 @@ root._sp=null;root.querySelectorAll('.actor .mv').forEach(im=>{const c=im.classN
 play(`s${String(idx+1).padStart(2,'0')}`,()=>{root._sp=null;if(!playing)return;if(idx<9){timer=setTimeout(()=>{idx++;draw();start()},1200)}else{playing=false;$('#pp').textContent='다시 듣기'}},t=>applyTime(root,s,t),null)};
 draw();cleanup=()=>{clearTimeout(timer);playing=false}}
 
-function aboutV(){$('#ttl').textContent='화포천습지과학관 소개';
-view.innerHTML=`<div class="split"><div class="photo"><img src="${IMG('museum')}" alt="화포천습지과학관 항공 사진"><div class="tiles"><div class="tile"><b>8.4km</b><span>습지 길이</span></div><div class="tile"><b>1,220종</b><span>사는 생물</span></div><div class="tile"><b>25종</b><span>멸종위기 생물</span></div><div class="tile"><b>1~2만</b><span>해마다 오는 철새</span></div></div></div>
-<div class="panel"><h3>우리나라에서 가장 큰<br>하천형 배후습지</h3><p class="note">2017년 국가습지보호지역, 2025년 람사르 습지도시 인증. 독수리, 황새, 노랑부리저어새, 큰고니, 수달이 살거나 찾아와요.</p><ol class="route"><li>전시실 1 · 습지과학실</li><li>전시실 2 · 화포천의 사계</li><li>전시실 2·3 · 철새들을 맞이하다</li><li>초록푸릇 자연놀이터</li><li>탐조전망대</li></ol><button class="btn acc block" data-go="tour">칸과 투어 시작하기</button><p class="note">출처: 김해시 화포천습지 누리집 · 사진: 화포천습지과학관 VR투어 화면</p><button class="link noprint" data-go="staff">운영자용 QR 출력</button></div></div>`}
+const VR_URL='https://www.gimhae.go.kr/hwapo/vr/index.htm';
+/* 과학관 소개: 김해시 누리집 '화포천습지 개요' 내용을 한 페이지로 정리 */
+function aboutV(){$('#ttl').textContent='과학관 소개';
+const LIFE=[['곤충',492],['식물',456],['저서무척추동물',120],['조류',103],['어류',29],['양서·파충류',19],['포유류',18]];
+const R1=['귀이빨대칭이','참수리','황새','수달'],R2=['가시연','남생이','노랑부리저어새','재두루미','독수리','뜸부기','매','붉은배새매','삵','새매','새호리기','솔개','수리부엉이','알락개구리매','조롱이','참매','청호반새','큰고니','큰기러기','큰말똥가리','흰목물떼새'];
+const chips=a=>a.map(x=>`<li${x==='독수리'?' class="me"':''}>${x}${x==='독수리'?' · 칸':''}</li>`).join('');
+view.innerHTML=`<article class="ab" tabindex="0" aria-label="화포천습지 소개">
+<header class="abh"><img src="${IMG('museum')}" alt="하늘에서 본 화포천습지과학관"><div><h2>국내 최대의 하천형 배후습지,<br>화포천습지</h2><p>해마다 철새 1~2만 마리가 찾아와요</p></div></header>
+<div class="abn"><div><b>8.4km</b><span>습지 길이</span></div><div><b>3.1km<sup>2</sup></b><span>습지 면적</span></div><div><b>1,220종</b><span>사는 생물</span></div><div><b>25종</b><span>멸종위기 야생생물</span></div></div>
+<div class="ab2"><section><h3>화포천은 어떤 곳일까?</h3><p>김해 대암산에서 시작한 물이 11개 지천과 만나 진례면, 진영읍, 한림면을 지나 낙동강으로 흘러가요. 평소에는 잔잔하지만, 비가 많이 오면 커다란 물그릇이 되어 홍수를 막아 줘요.</p><dl><dt>하천 등급</dt><dd>국가하천</dd><dt>하천 길이</dt><dd>18.5km</dd><dt>유역 넓이</dt><dd>137.84㎢</dd><dt>지천</dt><dd>진례천, 고모천, 무릉천, 설창천, 용성천, 퇴래천, 안하천, 용덕천, 사촌천, 경동천, 금곡천</dd></dl></section>
+<section><h3>철새가 쉬어 가는 길목</h3><p>화포천습지는 화포천 중류부터 낙동강과 만나는 곳까지 이어져요. 우포늪, 주남저수지, 낙동강 하구를 잇는 철새들의 중요한 쉼터예요.</p><h3>화포천습지생태공원</h3><p>습지 중류에 있는 길이 3.5km, 넓이 1,591,200㎡의 공원이에요. 습지의 자연을 배우고 지키는 곳이에요.</p></section></div>
+<section><h3>화포천습지에 사는 생물 1,220종</h3><ul class="abl">${LIFE.map(([n,v])=>`<li><span>${n}</span><i><u style="width:${(v/492*100).toFixed(1)}%"></u></i><b>${v}종</b></li>`).join('')}</ul><p class="note">저서무척추동물(물 바닥에 사는 작은 동물) 가운데 17종은 곤충과 겹쳐서 합계에서 한 번만 셌어요.</p></section>
+<section><h3>우리가 지켜야 할 멸종위기 야생생물 25종</h3><h4>Ⅰ급 4종</h4><ul class="abc one">${chips(R1)}</ul><h4>Ⅱ급 21종</h4><ul class="abc">${chips(R2)}</ul></section>
+<section class="abf"><div class="row"><button class="btn acc" data-go="tour">칸과 투어 시작하기</button><a class="btn alt" href="${VR_URL}" target="_blank" rel="noopener">과학관투어 <small>VR</small></a></div>
+<p>화포천습지과학관 · 경남 김해시 진영읍 진영로265번길 330<br>전화 <a href="tel:055-342-9834">055-342-9834</a>, 9898</p><p class="note">출처: 김해시 화포천습지 누리집 ‘화포천습지 개요’ · 사진: 과학관 VR투어 화면</p><button class="link noprint" data-go="staff">운영자용 QR 출력</button></section></article>`}
 
 /* 칸's journey map: Mongolia (top left) → sky road → 화포천 (bottom right) */
 const NODES=[[250,330],[720,250],[880,620],[1220,720],[1380,330]];
