@@ -197,6 +197,7 @@ a.btn{text-decoration:none}.btn{word-break:keep-all}
 
 /* 칸 인형 3세대: assets/js/khan3.js 가 그리는 캔버스. 못 쓰는 기기에서는 아래 옛 방식으로 보여 준다 */
 .r-khan canvas{position:absolute;left:-54.21%;top:-25%;width:208.27%;height:128.7%;pointer-events:none;display:none}
+.r-mini canvas{left:-57.95%;top:-22.92%;width:215.90%;height:127.78%}.r-minidad canvas{left:-54.99%;top:-22.92%;width:209.97%;height:127.78%}.r-mini canvas,.r-minidad canvas{position:absolute;pointer-events:none;display:none}.h3 .r-mini canvas,.h3 .r-minidad canvas{display:block}.h3 .r-mini .body,.h3 .r-minidad .body{display:none}
 .k3 .r-khan canvas{display:block}.k3 .r-khan .body{display:none}
 .panel h3,.bubble,.cap,.pop p,.opt span,.panel p{word-break:keep-all}.panel .guide .gk{margin:0 clamp(8px,1.6vw,20px) 0 clamp(12px,2.2vw,30px)}.pop .bigrig{margin:0 clamp(20px,5vw,52px) 0 clamp(20px,4vw,44px)}.cert .kh .rig{margin:0 clamp(6px,2vw,24px)}.fr.talking>g{animation:none;transform:scale(calc(1 - var(--t,0)*.03),calc(1 + var(--t,0)*.07))}
 /* ===== B안: cut-out character rig (그림·인형을 관절 단위로 나눠 움직임) ===== */
@@ -383,7 +384,8 @@ body[data-p=c] .bar h1{display:none}#fin{white-space:nowrap;padding:6px 8px;font
 @media (max-height:385px){.panel p{font-size:13px!important}}
 @media (max-height:420px){.realbox{display:none}}
 @media (max-height:340px){.move img{display:none}.btn{min-height:42px}}
-@media print{body{height:auto;overflow:visible;display:block}.bar,.noprint{display:none!important}.qrs .q{break-inside:avoid;border:1px solid #ccc}}
+.staff .panel{position:static;width:auto;padding:0}
+@media print{html,.staff,#app,#view,main{position:static!important;height:auto!important;overflow:visible!important}.staff{padding:0!important}body{height:auto;overflow:visible;display:block}.bar,.noprint{display:none!important}.qrs .q{break-inside:avoid;border:1px solid #ccc}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -402,6 +404,7 @@ body[data-p=c] .bar h1{display:none}#fin{white-space:nowrap;padding:6px 8px;font
 <input type="file" id="shot" accept="image/*" capture="environment" class="vh" tabindex="-1">
 
 <script src="assets/js/khan3.js?v=1"></script>
+<script src="assets/js/human3.js?v=1"></script>
 <script>
 {
 const IMG=n=>`assets/img/${n}.webp`,AUD=n=>`assets/audio/${n}.mp3`;
@@ -432,7 +435,7 @@ function rigHTML(ch,cls='',attrs=''){const r=RIG[ch];if(!r)return `<img src="${I
 const part=k=>{const [ox,oy]=r.parts[k];if(k==='head'){const lids=(r.eyes||[]).map(([x,y,w,h])=>`<i class="lid" style="left:${x-w/2}%;top:${y-h/2}%;width:${w}%;height:${h}%;background:${r.lid};animation-delay:${(Math.random()*4).toFixed(2)}s"></i>`).join('');return `<div class="p head" style="transform-origin:${ox}% ${oy}%"><img src="${RIGN(ch+'_head')}" alt="">${lids}</div>`}
 return `<img class="p ${k}" src="${RIGN(ch+'_'+k)}" alt="" style="transform-origin:${ox}% ${oy}%">`};
 const back=BACKP[ch]||[];
-return `<div class="rig r-${ch} ${cls}" data-ch="${ch}" style="--ar:${r.w}/${r.h}" ${attrs}>${ch==='khan'?'<canvas aria-hidden="true"></canvas>':''}<div class="body">${back.map(part).join('')}<img class="p" src="${RIGN(ch+'_base')}" alt="">${r.order.filter(k=>!back.includes(k)).map(part).join('')}</div></div>`}
+return `<div class="rig r-${ch} ${cls}" data-ch="${ch}" style="--ar:${r.w}/${r.h}" ${attrs}>${/^(khan|mini|minidad)$/.test(ch)?'<canvas aria-hidden="true"></canvas>':''}<div class="body">${back.map(part).join('')}<img class="p" src="${RIGN(ch+'_base')}" alt="">${r.order.filter(k=>!back.includes(k)).map(part).join('')}</div></div>`}
 /* 말하기: 재생 중인 음성의 크기에 맞춰 말하는 캐릭터의 머리·날개가 움직임 */
 let talkSel=null,an=null,anBuf=null,anTried=false;
 function setTalk(sel){document.querySelectorAll('.talking').forEach(e=>e.classList.remove('talking'));talkSel=sel;if(!sel)return;if(sel instanceof Element)sel.classList.add('talking');else document.querySelectorAll(sel).forEach(e=>e.classList.add('talking'))}
@@ -440,9 +443,9 @@ function initAnalyser(){if(anTried)return;anTried=true;if(!/^https?:/.test(locat
 let pk=.12,tv=0;(function talkLoop(){let v=0;const els=talkSel?document.querySelectorAll('.talking'):[];
 if(els.length&&(!au.paused||(window.speechSynthesis&&speechSynthesis.speaking))){if(an&&!au.paused){an.getByteTimeDomainData(anBuf);let q=0;for(let i=0;i<anBuf.length;i+=2){const d=(anBuf[i]-128)/128;q+=d*d}q=Math.sqrt(q/(anBuf.length/2));pk=Math.max(pk*.9985,q,.06);v=Math.min(1,Math.max(0,(q/pk-.1)/.7))**.85}
 else{const t=performance.now()/1000,b=t%2.3;v=b>1.95?0:Math.max(0,Math.sin(t*27))*(.55+.45*Math.sin(t*7.3))}}
-tv+=(v-tv)*(v>tv?.6:.28);if(window.KHAN)KHAN.setAmp(tv);els.forEach(e=>e.style.setProperty('--t',tv.toFixed(3)));requestAnimationFrame(talkLoop)})();
-const ACTS=(window.KHAN&&KHAN.ACTS)||['cheer','think','wave','flap'];
-function react(kind,ms=1800,sel='.rig[data-guide]'){document.querySelectorAll(sel).forEach(e=>{if(!e.classList.contains('r-khan')&&!['cheer','think','wave'].includes(kind))return;e.classList.remove(...ACTS);void e.offsetWidth;if(kind)e.classList.add(kind);clearTimeout(e._rt);if(kind&&ms<9e4)e._rt=setTimeout(()=>e.classList.remove(kind),ms)})}
+tv+=(v-tv)*(v>tv?.6:.28);if(window.KHAN)KHAN.setAmp(tv);if(window.HUMAN)HUMAN.setAmp(tv);els.forEach(e=>e.style.setProperty('--t',tv.toFixed(3)));requestAnimationFrame(talkLoop)})();
+const HACTS=(window.HUMAN&&HUMAN.ACTS)||['cheer','think','wave'],ACTS=[...new Set([...((window.KHAN&&KHAN.ACTS)||['cheer','think','wave','flap']),...HACTS])];
+function react(kind,ms=1800,sel='.rig[data-guide]'){document.querySelectorAll(sel).forEach(e=>{if(!e.classList.contains('r-khan')&&kind&&!HACTS.includes(kind))return;e.classList.remove(...ACTS);void e.offsetWidth;if(kind)e.classList.add(kind);clearTimeout(e._rt);if(kind&&ms<9e4)e._rt=setTimeout(()=>e.classList.remove(kind),ms)})}
 const guideK=()=>rigHTML('khan','gk','data-guide="1"');const hasK=s=>s.a.some(a=>a.i==='khan'),leadK=()=>{if(!view.querySelector('[data-guide]'))view.querySelectorAll('.stage .r-khan').forEach(e=>e.dataset.guide='1')};
 const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
 let lastVoice=null;
@@ -459,7 +462,10 @@ const stageHTML=(s,cap)=>`<div class="stage" data-b="${s.bg}">${bg(s.bg)}${s.a.m
 const SPN={k:'khan',m:'mom',d:'dad',i:'mini',p:'minidad'};
 /* 동화 장면별 칸의 연기: [초, 동작] */
 const PLAYK={1:[[0,'look'],[18.4,'cheer'],[24,'nod'],[29,'look']],2:[[0,''],[12.9,'look'],[16.1,'shiver'],[19.4,''],[22.4,'sad'],[28.8,'surprise']],3:[[0,'shake'],[3.4,'shiver'],[6,'sad'],[15.8,'hug'],[18.4,'nod'],[21.4,'sad']],5:[[0,''],[16.2,'surprise'],[19.2,'look'],[23,'nod'],[28.2,'peck'],[34,'cheer']],7:[[0,''],[5.9,'look'],[12.2,'nod'],[19.6,''],[30.4,'peck'],[42,'cheer']],8:[[0,'spread'],[7.2,'look'],[11.5,'sad'],[18.8,'nod'],[22.8,'hug'],[28.4,''],[31,'wave']]};
-function applyTime(root,s,t){const pl=PLAYK[SC.indexOf(s)];if(pl){let act='';pl.forEach(x=>{if(t>=x[0])act=x[1]});if(root._act!==act){root._act=act;s.a.forEach((a,k)=>{if(a.i==='khan'&&!MOVE[a.c])react(act,1e5,`.stage [data-k="${k}"] .rig`)})}}s.a.forEach((a,k)=>{const el=root.querySelector(`[data-k="${k}"]`);if(el)el.classList.toggle('off',!(t>=(a.f||0)&&t<(a.u??1e9)))});let line='',sp='n';s.L.forEach((l,i)=>{if(t>=l[0]-.1){line=l[1];sp=(s.S||'')[i]||'n'}});const c=root.querySelector('.cap');if(c&&c.textContent!==line)c.textContent=line;
+/* 동화 장면별 민이·아빠의 연기 */
+const PLAYH={5:{mini:[[0,''],[10.3,'nod'],[13,''],[34,'cheer']],minidad:[[0,''],[10.3,'think'],[16,'']]},6:{mini:[[0,'carry'],[15,''],[37.7,'think'],[53.7,'cheer']],minidad:[[0,'carry'],[15,''],[37.7,'think']]},7:{mini:[[0,''],[6,'think'],[24,'']],minidad:[[0,''],[30.4,'nod']]},8:{mini:[[0,''],[18.8,'think'],[22.8,'nod'],[31,'wave']],minidad:[[0,''],[2.6,'nod'],[5,''],[28,'wave']]},9:{mini:[[0,'wave'],[10.7,'think'],[23.7,'wave'],[27,'think'],[44.6,'']]}};
+function applyTime(root,s,t){const ph=PLAYH[SC.indexOf(s)];if(ph)for(const w in ph){let act='';ph[w].forEach(x=>{if(t>=x[0])act=x[1]});if(root['_h'+w]!==act){root['_h'+w]=act;react(act,1e5,`.stage .rig[data-ch="${w}"]`)}}
+const pl=PLAYK[SC.indexOf(s)];if(pl){let act='';pl.forEach(x=>{if(t>=x[0])act=x[1]});if(root._act!==act){root._act=act;s.a.forEach((a,k)=>{if(a.i==='khan'&&!MOVE[a.c])react(act,1e5,`.stage [data-k="${k}"] .rig`)})}}s.a.forEach((a,k)=>{const el=root.querySelector(`[data-k="${k}"]`);if(el)el.classList.toggle('off',!(t>=(a.f||0)&&t<(a.u??1e9)))});let line='',sp='n';s.L.forEach((l,i)=>{if(t>=l[0]-.1){line=l[1];sp=(s.S||'')[i]||'n'}});const c=root.querySelector('.cap');if(c&&c.textContent!==line)c.textContent=line;
 if(!au.paused&&root._sp!==sp){root._sp=sp;const el=SPN[sp]&&root.querySelector(`.actor:not(.off) .rig[data-ch="${SPN[sp]}"]`);setTalk(el||null)}}
 
 /* 칸 story: 10 scenes, lines timed to the original narration */
@@ -665,7 +671,7 @@ view.innerHTML=`<div class="mem">${bg('meadow')}<div class="mtop"><div class="mi
 say('mem_start','친구들이 카드 뒤에 숨었어! 똑같은 그림 두 장을 찾아 줘.');
 const st=()=>$('#st').textContent=`${done.length} / 6 · ${moves}번`,sb=t=>$('#sayB').textContent=t,cards=[...view.querySelectorAll('.card')];
 cards.forEach(c=>c.onclick=()=>{const i=+c.dataset.i,id=deck[i];if(lock||done.includes(id)||open.includes(i))return;c.classList.add('open');c.setAttribute('aria-label',by[id].name);open.push(i);tone([660],.08);if(open.length<2)return;moves++;st();
-const [a,b]=open;if(deck[a]===deck[b]){open=[];done.push(id);setTimeout(()=>{cards[a].classList.add('done');cards[b].classList.add('done');tone([784,988,1175],.14);sb(`${by[id].name}: “${by[id].say}”`);$('#ms').innerHTML=rigHTML(id,id==='khan'?'cheer':'cheer a-wob');play(by[id].clip,null,null,'#ms .rig');st();if(done.length===6){if(!G.best||moves<G.best){G.best=moves;save()}setTimeout(clear,2800)}},380)}
+const [a,b]=open;if(deck[a]===deck[b]){open=[];done.push(id);setTimeout(()=>{cards[a].classList.add('done');cards[b].classList.add('done');tone([784,988,1175],.14);sb(`${by[id].name}: “${by[id].say}”`);$('#ms').innerHTML=rigHTML(id,/^(khan|mini|minidad)$/.test(id)?'cheer':'cheer a-wob');play(by[id].clip,null,null,'#ms .rig');st();if(done.length===6){if(!G.best||moves<G.best){G.best=moves;save()}setTimeout(clear,2800)}},380)}
 else{lock=true;setTimeout(()=>{cards[a].classList.add('miss');cards[b].classList.add('miss');tone([330,262]);sb('앗, 다른 친구네! 어디 있었는지 잘 기억해 봐.');if(!$('#ms .rig[data-guide]'))$('#ms').innerHTML=guideK();react(moves%2?'think':'shake',1400);if(moves<3)say('miss','앗, 다른 친구네! 어디 있었는지 잘 기억해 봐.')},450);setTimeout(()=>{[a,b].forEach(k=>{cards[k].classList.remove('open','miss');cards[k].setAttribute('aria-label','카드 '+(k+1))});open=[];lock=false},1150)}})};
 const coloring=()=>{let pick=PAL[0];const cols=Object.assign({},G.colors);
 view.innerHTML=`<div class="split">${bg('wetland')}<div class="paper">${khanSVG(cols,false)}</div><div class="panel"><div class="guide"><div class="gk" style="height:clamp(46px,14vh,84px)">${guideK()}</div><div class="bubble" style="padding:4px 10px">색을 고르고, 내 몸을 콕 눌러서 색칠해 줘!</div></div><div class="pal">${PAL.map((c,i)=>`<button style="background:${c}" data-c="${c}" class="${i?'':'on'}" aria-label="색 ${i+1}"></button>`).join('')}</div>
@@ -742,7 +748,7 @@ $('#csv').onclick=()=>{const q=outbox();if(!q.length){$('#csv').textContent='대
 $('#fl').onclick=async()=>{await flushOutbox();$('#obn').textContent=outbox().length};
 const draw=async()=>{let qr;try{qr=await loadQR()}catch(e){$('#qrs').innerHTML='<p>QR 도구를 불러오지 못했어요.</p>';return}
 const mk=t=>{const q=qr(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:6,margin:2,scalable:true})};
-$('#qrs').innerHTML=`<div class="q">${mk($('#url').value)}<b>입구 · 웹앱 참여</b><span>칸과 함께 탐험을 시작해요</span></div>`+ST.map(s=>`<div class="q">${mk('KHAN-GATE-'+s.n)}<b>${s.n}번 · ${s.spot}</b><span>${s.room}<br>입장 번호 ${s.code}</span></div>`).join('')};
+$('#qrs').innerHTML=`<div class="q">${mk($('#url').value)}<b>입구 · 웹앱 참여</b><b style="color:#1b56ae">bit.ly/hwapo-khan</b><span>칸과 함께 탐험을 시작해요</span></div>`+ST.map(s=>`<div class="q">${mk('KHAN-GATE-'+s.n)}<b>${s.n}번 · ${s.spot}</b><span>${s.room}<br>입장 번호 ${s.code}</span></div>`).join('')};
 draw();$('#mk').onclick=draw;$('#rs').onclick=()=>{G=fresh();save();stampBar();$('#rs').textContent='초기화했어요'}}
 
 document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();if(g._go)return;g._go=1;setTimeout(()=>{g._go=0;go(g.dataset.go)},170)}});
