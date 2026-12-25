@@ -7,7 +7,7 @@
  * 나온 웹앱 주소(…/exec)를 index.html의 SURVEY_URL에 넣으면 됩니다.
  */
 const SHEET_ID = '1IM-IaKOOpsEEz2LhLPVE1RbieGW_fa6WIyurLMLWMAI';
-const FAV = { story: '동화 보기', quiz: '퀴즈', memory: '카드 맞추기', color: '색칠하기', catch: '닭고기 먹기', move: '몸으로 하기' };
+const FAV = { story: '동화 보기', quiz: '퀴즈', memory: '카드 맞추기', color: '색칠하기', catch: '독수리 식당', move: '몸으로 하기' };
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
