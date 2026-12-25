@@ -708,7 +708,7 @@ if(n>=GOAL){over=true;off();happy=9;tone([523,659,784,1047],.14);setTimeout(()=>
 const frame=now=>{if(!alive||!box.isConnected)return;const dt=Math.min(.05,(now-(last||now))/1000);last=now;const W=box.clientWidth,H=box.clientHeight,kh=run.offsetHeight/H,kw=run.offsetWidth/W,dir=over?0:R-L;
 vx+=(dir*.62-vx)*Math.min(1,dt*11);x=Math.max(.13,Math.min(.87,x+vx*dt));if(dir&&!moved){moved=true;setTimeout(()=>{const t=$('#tip');t&&t.classList.add('bye')},900)}
 happy=Math.max(0,happy-dt);act(happy>0?'cheer':dir?'walk':'');run.style.transform=`translateX(${(x*W-run.offsetWidth/2).toFixed(1)}px) rotate(${(vx*9).toFixed(2)}deg)`;
-if(!over&&(next-=dt)<0){if(it.filter(o=>!o.s).length<5)drop();next=.8+Math.random()*.7}
+if(!over&&(next-=dt)<0){if(it.filter(o=>!o.s).length<5)drop();next=2+Math.random()*.5}
 const ground=.9,top=1-.07-kh;for(let i=it.length;i--;){const o=it[i];o.t+=dt;if(o.s===0){o.y+=o.v*dt;o.r+=o.w*dt;if(!over&&o.y>top&&o.y<top+kh*.62&&Math.abs(o.x-x)<kw*.5+.035)eat(o);else if(o.y>ground){o.y=ground;o.s=2;o.t=0}}
 let sc=1,op=1;if(o.s===1){const k=Math.min(1,o.t/.18);sc=1-k*.8;op=1-k*.6;o.x+=(x-o.x)*k*.5;o.y+=(top+kh*.22-o.y)*k*.5;if(k>=1){o.e.remove();it.splice(i,1);continue}}else if(o.s===2){op=Math.min(1,Math.max(0,1-(o.t-.7)/.6));if(o.t>1.4){o.e.remove();it.splice(i,1);continue}}
 o.e.style.opacity=op;o.e.style.transform=`translate(${(o.x*W).toFixed(1)}px,${(o.y*H).toFixed(1)}px) translate(-50%,-50%) rotate(${o.r.toFixed(1)}deg) scale(${sc.toFixed(2)})`}
