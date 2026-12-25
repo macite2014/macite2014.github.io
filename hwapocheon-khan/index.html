@@ -353,6 +353,7 @@ img.bgs{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;z-i
 .panel.home .btn.big{min-height:clamp(66px,20vh,112px)!important;font-size:clamp(20px,6.2vh,34px)!important}.panel.home .btn.big img{height:clamp(44px,14vh,80px)!important}
 .btn.big.acc,#act,#cont{animation:glow 1.9s ease-in-out infinite}@keyframes glow{50%{filter:brightness(1.09) drop-shadow(0 0 10px rgba(255,216,110,.95))}}
 .panel .btn{min-height:clamp(52px,15.5vh,76px);font-size:clamp(18px,5.2vh,27px)}.panel h3{font-size:clamp(21px,6.8vh,38px)}.panel p{font-size:clamp(14px,4vh,20px)!important;line-height:1.45}#again{flex:0 0 auto;padding:8px 16px}
+.resume{align-self:center;min-height:44px;padding:4px 18px;border:2px solid #fff;border-radius:99px;background:rgba(12,48,112,.55);color:#fff;font:400 clamp(14px,4vh,19px)/1.2 "Jua",sans-serif;cursor:pointer;touch-action:manipulation}
 /* 지도 */
 .map{position:absolute;inset:0;height:auto;background:linear-gradient(180deg,#45bcd6,#3a9ed0 50%,#cfe8f5 84%)}.map svg{width:62%;left:max(6px,env(safe-area-inset-left,0px));top:18px;height:calc(100% - 18px)}.flyer{margin:0}
 .place{position:absolute;z-index:3;right:0;top:0;bottom:0;width:36%;color:#fff;overflow:visible;padding:calc(clamp(44px,12.5vh,56px) + 18px) max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) 0;gap:8px}.place .pic{border-radius:26px;overflow:hidden;background:none;box-shadow:0 10px 24px rgba(8,32,84,.45);transform:rotate(-1.2deg)}.place .body{padding:0;gap:8px}.place b{font-size:clamp(20px,6.4vh,34px);text-shadow:0 0 3px #0e3474,0 0 3px #0e3474,0 2px 8px rgba(8,32,84,.75)}.place small{opacity:1;font-size:13.5px;text-shadow:0 0 3px #0e3474,0 0 4px #0e3474}
@@ -422,7 +423,13 @@ const KEY='khanTour3';
 const fresh=()=>({cleared:[],colors:{},promise:'',gifted:false,best:null,id:'K'+Date.now().toString(36).toUpperCase().slice(-6)+Math.random().toString(36).slice(2,5).toUpperCase(),start:null,survey:null});
 let G=fresh();
 try{G=Object.assign(G,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const save=()=>{G.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+/* 접속 링크(입구 QR·단축주소)로 새로 들어오면 1번부터 시작. 새로고침, 정거장 QR(#gate), 앱 안 이동은 기록 유지.
+   하던 탐험은 3시간 동안 따로 보관해 '이어하기'로 되살릴 수 있다 */
+const PKEY='khanTourPrev';let prevG=null;
+try{const nv=performance.getEntriesByType('navigation')[0],go1=!nv||nv.type==='navigate';
+if(go1&&/^#?(home)?$/.test(location.hash)){if(G.cleared.length){if(!G.gifted&&G.at)localStorage.setItem(PKEY,JSON.stringify(G));else localStorage.removeItem(PKEY);G=fresh();save()}}
+const q=JSON.parse(localStorage.getItem(PKEY)||'null');if(q&&q.cleared&&q.cleared.length&&Date.now()-q.at<108e5)prevG=q}catch(e){}
 const cur=()=>Math.min(G.cleared.length+1,6);
 let sound=true;
 const au=new Audio();au.preload='auto';
@@ -552,12 +559,13 @@ const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 
 function homeV(){$('#ttl').textContent='칸의 화포천 탐험';const n=G.cleared.length;
 view.innerHTML=`<div class="split">${stageHTML({bg:'wetland',a:[{i:'mini',x:18,b:14,h:55,tap:1,fl:1},{i:'khan',x:50,b:12,h:62,tap:1},{i:'minidad',x:82,b:14,h:67,tap:1}]},'칸과 친구들을 콕 눌러 인사해 봐!')}
-<div class="panel home"><h2>아기독수리 칸의<br><b>화포천 탐험</b></h2><div class="grow"></div>
+<div class="panel home"><h2>아기독수리 칸의<br><b>화포천 탐험</b></h2><div class="grow"></div>${prevG&&!n?`<button class="resume" id="rsm">하던 탐험 이어하기 (${prevG.cleared.length}/5)</button>`:''}
 <button class="btn acc big block" data-go="tour"><img src="${IMG('khan')}" alt="">${n===5?'기념품 받으러 가기':n?`투어 이어하기 (${n}/5)`:'칸과 함께하는<br>과학관 투어'}</button>
 <div class="tri"><button class="btn" data-go="story"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12C18 7 10 7 5 9v28c6-2 13-1 19 4c6-5 13-6 19-4V9c-5-2-13-2-19 3Z" fill="#fff" stroke="#8a4a00" stroke-width="3" stroke-linejoin="round"/><path d="M24 12v29M11 16c3-.5 6 0 8 1M11 23c3-.5 6 0 8 1M29 17c2-1 5-1.500 8-1M29 24c2-1 5-1.500 8-1" stroke="#8a4a00" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg><span>동화 보기</span></button>
 <button class="btn alt" data-go="about"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 20L24 7l20 13Z" fill="#ff8a2b" stroke="#123a78" stroke-width="3" stroke-linejoin="round"/><path d="M8 20h32v20H8Z" fill="#fff" stroke="#123a78" stroke-width="3" stroke-linejoin="round"/><path d="M20 40V29h8v11M13 25v5M35 25v5" stroke="#123a78" stroke-width="3" fill="none" stroke-linecap="round"/></svg><span>과학관 소개</span></button>
 <a class="btn alt" href="${VR_URL}" target="_blank" rel="noopener" aria-label="과학관투어, VR 화면이 새 창에서 열려요"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 13h32a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4h-8l-5-6h-6l-5 6H8a4 4 0 0 1-4-4V17a4 4 0 0 1 4-4Z" fill="#5fb4f5" stroke="#123a78" stroke-width="3" stroke-linejoin="round"/><circle cx="15" cy="23" r="4.500" fill="#fff" stroke="#123a78" stroke-width="2.500"/><circle cx="33" cy="23" r="4.500" fill="#fff" stroke="#123a78" stroke-width="2.500"/></svg><span>과학관<br>투어</span></a>
 <button class="btn alt" data-go="memory"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="9" width="21" height="29" rx="4" fill="#5fb4f5" stroke="#123a78" stroke-width="3" transform="rotate(-9 17 24)"/><rect x="20" y="10" width="21" height="29" rx="4" fill="#fff" stroke="#123a78" stroke-width="3" transform="rotate(7 30 24)"/><path d="M31 32c-5-3-7-6-6-9 1-2 4-2 6 0 2-2 6-1 6 1 0 4-2 6-6 8Z" fill="#ff8a2b"/></svg><span>카드 맞추기</span></button></div></div></div>`;
+if($('#rsm'))$('#rsm').onclick=()=>{G=Object.assign(fresh(),prevG);prevG=null;try{localStorage.removeItem(PKEY)}catch(e){}save();stampBar();go('tour')};
 const HI={khan:['c_khan','우와! 빨리 날고 싶어요!','cheer'],mini:['c_mini','아빠! 여기 작은 독수리가 쓰러져 있어요!','wave'],minidad:['c_minidad','여긴 한국의 화포천이야.','wave']};
 view.querySelectorAll('.stage .actor').forEach(a=>a.onclick=()=>{const r=a.querySelector('.rig'),ch=r.dataset.ch,h=HI[ch];if(ch==='khan'&&!view._hi){view._hi=1;react('wave',2600,'.stage .r-khan');view.querySelector('.cap').textContent='안녕! 나는 아기독수리 칸이야. 만나서 반가워!';say('hi','안녕! 나는 아기독수리 칸이야. 만나서 반가워!',null,r);return}if(ch==='khan')view._hi=0;play(h[0],null,null,r);react(h[2],2400,`.stage .rig[data-ch="${ch}"]`);view.querySelector('.cap').textContent=h[1]});
 view._hi=0;setTimeout(()=>{react('wave',2400,'.stage .rig[data-ch="mini"]');react('wave',2800,'.stage .r-khan')},600)}
