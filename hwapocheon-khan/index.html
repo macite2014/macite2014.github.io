@@ -70,6 +70,8 @@ main{flex:1;min-height:0;padding:8px max(10px,env(safe-area-inset-right,0px)) ma
 .dots button{height:30px;border-radius:10px;border:0;background:rgba(255,255,255,.18);font:400 14px "Jua",sans-serif;cursor:pointer}
 .dots button.on{background:var(--reed);color:var(--ink)}
 /* home */
+/* 첫 화면: 칸을 가운데, 민이(왼쪽)와 민이 아빠(오른쪽)는 칸을 바라본다 */
+[data-p=home] .stage .actor{transform:translateX(-50%)}[data-p=home] .stage .cap{left:0;right:0;text-align:center}@media (orientation:portrait){[data-p=home] .stage .actor{transform:translateX(-50%) scale(.42)}}
 .home h2{font:400 clamp(24px,8.4vh,46px)/1.05 "Jua",sans-serif;margin:0}
 /* map */
 .map{position:relative;height:100%;border-radius:18px;overflow:hidden;background:#cbe9f3}
@@ -404,7 +406,7 @@ body[data-p=c] .bar h1{display:none}#fin{white-space:nowrap;padding:6px 8px;font
 <input type="file" id="shot" accept="image/*" capture="environment" class="vh" tabindex="-1">
 
 <script src="assets/js/khan3.js?v=1"></script>
-<script src="assets/js/human3.js?v=1"></script>
+<script src="assets/js/human3.js?v=2"></script>
 <script>
 {
 const IMG=n=>`assets/img/${n}.webp`,AUD=n=>`assets/audio/${n}.mp3`;
@@ -542,7 +544,7 @@ let m;if((m=h.match(/^c([1-5])$/)))return stationV(+m[1]);if((m=h.match(/^gate([
 const go=h=>{if(location.hash==='#'+h)route();else location.hash=h};
 
 function homeV(){$('#ttl').textContent='칸의 화포천 탐험';const n=G.cleared.length;
-view.innerHTML=`<div class="split">${stageHTML({bg:'wetland',a:[{i:'mini',x:4,b:8,h:58,tap:1},{i:'khan',x:38,b:8,h:66,tap:1},{i:'minidad',x:70,b:8,h:66,tap:1}]},'칸과 친구들을 콕 눌러 인사해 봐!')}
+view.innerHTML=`<div class="split">${stageHTML({bg:'wetland',a:[{i:'mini',x:18,b:14,h:55,tap:1,fl:1},{i:'khan',x:50,b:12,h:62,tap:1},{i:'minidad',x:82,b:14,h:67,tap:1}]},'칸과 친구들을 콕 눌러 인사해 봐!')}
 <div class="panel home"><h2>아기독수리 칸의<br><b>화포천 탐험</b></h2><div class="grow"></div>
 <button class="btn acc big block" data-go="tour"><img src="${IMG('khan')}" alt="">${n===5?'기념품 받으러 가기':n?`투어 이어하기 (${n}/5)`:'칸과 함께하는<br>과학관 투어'}</button>
 <div class="tri"><button class="btn" data-go="story"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12C18 7 10 7 5 9v28c6-2 13-1 19 4c6-5 13-6 19-4V9c-5-2-13-2-19 3Z" fill="#fff" stroke="#8a4a00" stroke-width="3" stroke-linejoin="round"/><path d="M24 12v29M11 16c3-.5 6 0 8 1M11 23c3-.5 6 0 8 1M29 17c2-1 5-1.500 8-1M29 24c2-1 5-1.500 8-1" stroke="#8a4a00" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg><span>동화 보기</span></button>
