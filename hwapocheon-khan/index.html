@@ -2,7 +2,16 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta id="vp" name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+/* 화면 높이가 낮은 휴대폰(아이폰 SE 등, 주소창 포함)에서는 화면 전체를 세로 375px 기준으로 줄여 버튼이 잘리지 않게 한다 */
+(()=>{const m=document.getElementById('vp'),B=m.content,MIN=375;let last=B;
+const fit=()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;const w=innerWidth,h=innerHeight,d=Math.max(screen.width,screen.height);let c=B;
+if(w>h&&d<1000&&matchMedia('(pointer:coarse)').matches){const n=Math.round(MIN*w/h);if(n>d+8){const s=(d/n).toFixed(4);c=`width=${n}, initial-scale=${s}, minimum-scale=${s}, maximum-scale=${s}, viewport-fit=cover`}}
+else if(w<h&&d<1000&&document.body&&document.body.classList.contains('portrait-ok')){const pw=Math.min(screen.width,screen.height),s=(pw/640).toFixed(4);c=`width=640, initial-scale=${s}, minimum-scale=${s}, maximum-scale=${s}, viewport-fit=cover`}
+if(c!==last){const n=+(c.match(/width=(\d+)/)||[])[1],o=+(last.match(/width=(\d+)/)||[])[1];if(n&&o&&Math.abs(n-o)<6)return;last=c;m.content=c;document.documentElement.classList.toggle('fit',c!==B)}};
+window.fitView=fit;fit();let q;const go=()=>{clearTimeout(q);q=setTimeout(fit,120);setTimeout(fit,500)};addEventListener('resize',go);addEventListener('orientationchange',go);addEventListener('pageshow',go);document.addEventListener('focusout',go)})();
+</script>
 <meta name="theme-color" content="#2b6ba6">
 <title>칸의 화포천 탐험 · B안</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -357,6 +366,11 @@ img.bgs{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;z-i
 .panel .btn{min-height:clamp(52px,15.5vh,76px);font-size:clamp(18px,5.2vh,27px)}.panel h3{font-size:clamp(21px,6.8vh,38px)}.panel p{font-size:clamp(14px,4vh,20px)!important;line-height:1.45}#again{flex:0 0 auto;padding:8px 16px}
 .resume{align-self:center;min-height:44px;padding:4px 18px;border:2px solid #fff;border-radius:99px;background:rgba(12,48,112,.55);color:#fff;font:400 clamp(14px,4vh,19px)/1.2 "Jua",sans-serif;cursor:pointer;touch-action:manipulation}
 @media (max-height:430px){.panel>.guide:not(.qh) .gk{height:clamp(52px,17vh,74px)}.panel>.guide:not(.qh){margin-bottom:0}.panel>.guide:not(.qh) .bubble{font-size:15px;padding:5px 10px}.panel>.chip{padding-top:1px;padding-bottom:1px}}
+/* 내용이 화면보다 길면 밀어서 보거나 화살표 버튼으로 움직인다 */
+.scr{overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin}.panel.scr,.place.scr{top:calc(clamp(44px,12.5vh,56px) + 12px);padding-top:6px}.panel.scr>*,.place.scr>*,.pop.scan>.scr>*{flex-shrink:0}.pop.scan>.scr{justify-content:flex-start!important}.cert,.sv{grid-template-rows:minmax(0,1fr)}.cert>.scr,.sv>.scr{align-self:stretch;max-height:100%}
+.fit .panel>p{font-size:17px!important;line-height:1.35}.fit .place small,.fit .cert .note{font-size:17px!important}
+@media (orientation:portrait){.portrait-ok .split .panel>p{font-size:19px!important}.portrait-ok .rb.mvb{width:150px;height:150px}.portrait-ok .panel .btn{font-size:24px}.portrait-ok .panel.home .btn.big{font-size:27px!important}.portrait-ok .stage .cap{font-size:25px;bottom:22px}.portrait-ok .movie .cap{bottom:120px;left:20px;right:20px}.portrait-ok .bubble{font-size:19px}.portrait-ok .board{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}.portrait-ok #fin,.portrait-ok #clr{font-size:18px;padding:6px 4px;white-space:normal}.portrait-ok .catch .runner{height:34%}.portrait-ok[data-p=eagle] .bar h1{display:none}}
+#more{position:fixed;z-index:30;width:48px;height:48px;padding:0;border:3px solid #fff;border-radius:50%;display:none;place-items:center;color:#4b2a00;background:linear-gradient(180deg,#fff3b8,#ffb927);box-shadow:0 4px 0 #b96e05,0 8px 14px rgba(8,32,80,.4);cursor:pointer;touch-action:manipulation;animation:mo 1.3s ease-in-out infinite}#more.on{display:grid}#more svg{width:60%;transition:transform .2s}#more.top svg{transform:rotate(180deg)}@keyframes mo{50%{translate:0 5px}}
 /* 지도 */
 .map{position:absolute;inset:0;height:auto;background:linear-gradient(180deg,#45bcd6,#3a9ed0 50%,#cfe8f5 84%)}.map svg{width:62%;left:max(6px,env(safe-area-inset-left,0px));top:18px;height:calc(100% - 18px)}.flyer{margin:0}
 .place{position:absolute;z-index:3;right:0;top:0;bottom:0;width:36%;color:#fff;overflow:visible;padding:calc(clamp(44px,12.5vh,56px) + 18px) max(16px,env(safe-area-inset-right,0px)) max(18px,env(safe-area-inset-bottom,0px)) 0;gap:8px}.place .pic{border-radius:26px;overflow:hidden;background:none;box-shadow:0 10px 24px rgba(8,32,84,.45);transform:rotate(-1.2deg)}.place .body{padding:0;gap:8px}.place b{font-size:clamp(20px,6.4vh,34px);text-shadow:0 0 3px #0e3474,0 0 3px #0e3474,0 2px 8px rgba(8,32,84,.75)}.place small{opacity:1;font-size:13.5px;text-shadow:0 0 3px #0e3474,0 0 4px #0e3474}
@@ -412,6 +426,7 @@ body[data-p=c] .bar h1{display:none}#fin{white-space:nowrap;padding:6px 8px;font
 <button class="ib" id="snd" type="button" aria-label="소리" aria-pressed="true"><span class="s1"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12.500h5l7-6v19l-7-6H5z" fill="currentColor"/><path d="M21.500 12a6 6 0 0 1 0 8M25 8a11 11 0 0 1 0 16"/></svg></span><span class="s0"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12.500h5l7-6v19l-7-6H5z" fill="currentColor"/><path d="M22 12.500l6 7M28 12.500l-6 7"/></svg></span></button>
 </header>
 <main id="view"></main>
+<button id="more" type="button" aria-label="아래 내용 더 보기"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 11l10 11 10-11"/></svg></button>
 <div class="over" id="over" role="dialog" aria-modal="true"><div class="pop" id="pop"></div></div>
 <div id="rot" role="dialog" aria-label="가로 화면 안내"><div><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="30" y="10" width="40" height="80" rx="8" fill="none" stroke="#f2cf6b" stroke-width="6"/><circle cx="50" cy="80" r="4" fill="#f2cf6b"/></svg><b>휴대폰을 가로로 돌려 주세요</b><p>칸의 탐험은 가로 화면으로 즐겨요.</p><button class="link" id="rotOk" type="button">세로로 계속 보기</button></div></div>
 <input type="file" id="shot" accept="image/*" capture="environment" class="vh" tabindex="-1">
@@ -814,7 +829,16 @@ $('#againB').onclick=()=>{if(lastVoice)lastVoice()};
 $('#snd').onclick=e=>{sound=!sound;e.currentTarget.setAttribute('aria-pressed',sound);if(!sound)stopA()};
 if(!document.documentElement.requestFullscreen)$('#fsB').hidden=true;
 $('#fsB').onclick=async()=>{try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen();try{await screen.orientation.lock('landscape')}catch(e){}}else await document.exitFullscreen()}catch(e){$('#fsB').hidden=true}};
-$('#rotOk').onclick=()=>document.body.classList.add('portrait-ok');
+$('#rotOk').onclick=()=>{document.body.classList.add('portrait-ok');fitView();scrChk()};
+/* 넘치는 칸을 찾아 스크롤을 켜고, 화살표 버튼을 그 옆에 붙인다 */
+const moreB=$('#more');let scrEl=null,scrT=0;
+const moreUp=()=>{const e=scrEl;if(!e||!e.isConnected||e.scrollHeight-e.clientHeight<7){moreB.classList.remove('on');return}const q=e.getBoundingClientRect(),end=e.scrollTop+e.clientHeight>=e.scrollHeight-6;moreB.classList.add('on');moreB.classList.toggle('top',end);moreB.setAttribute('aria-label',end?'위로 올라가기':'아래 내용 더 보기');moreB.style.left=Math.max(6,q.left-54)+'px';moreB.style.top=Math.min(innerHeight,q.bottom)-64+'px'};
+const scrChk=()=>{clearTimeout(scrT);scrT=setTimeout(()=>{const pop=$('#over').classList.contains('show'),L=pop?$('#pop').querySelectorAll(':scope.scan>div:last-child'):view.querySelectorAll('.panel,.place,.cert>div:last-child,.sv .card2');let f=null;if(pop&&!$('#pop').classList.contains('scan'))f=$('#pop').scrollHeight-$('#pop').clientHeight>6?$('#pop'):null;
+L.forEach(e=>{if(e.closest('.staff'))return;const y=e.scrollTop;e.classList.remove('scr');const r=e.getBoundingClientRect();let b=r.bottom,tp=r.top;for(const c of e.children){const k=c.getBoundingClientRect();if(k.height&&getComputedStyle(c).position!=='absolute'){b=Math.max(b,k.bottom);tp=Math.min(tp,k.top)}}if(b>innerHeight-1||tp<-1||e.scrollHeight-e.clientHeight>6&&getComputedStyle(e).overflowY!=='visible'){e.classList.add('scr');e.scrollTop=y;f=f||e}});
+if(scrEl!==f){scrEl&&scrEl.removeEventListener('scroll',moreUp);scrEl=f;f&&f.addEventListener('scroll',moreUp,{passive:true})}moreUp()},90)};
+moreB.onclick=()=>{const e=scrEl;if(!e)return;const end=moreB.classList.contains('top');e.scrollBy({top:end?-e.scrollHeight:e.clientHeight*.75,behavior:'smooth'})};
+new MutationObserver(m=>{if(m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&!/^(tapfx|ck|yum)/.test(n.className))))scrChk()}).observe($('#app')||document.body,{childList:true,subtree:true});
+new MutationObserver(scrChk).observe($('#over'),{attributes:true,attributeFilter:['class']});addEventListener('resize',scrChk);
 window.addEventListener('hashchange',route);
 window.claude?.hot?.snapshot?.(()=>G);
 stampBar();route();if(!G.id){G.id=fresh().id;save()}flushOutbox();
