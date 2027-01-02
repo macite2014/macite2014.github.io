@@ -848,7 +848,7 @@ solo?catching():intro()}
 
 
 /* ===== 만족도 조사·리워드: 응답은 구글 시트(Apps Script 웹앱)로 전송, 실패 시 기기에 보관 후 재전송 ===== */
-const SURVEY_URL='';   // ← 구글 Apps Script 웹앱 주소(…/exec)를 붙여 넣으세요. 비어 있으면 기기에만 보관합니다.
+const SURVEY_URL='https://script.google.com/macros/s/AKfycbxFLtnkmCQRfcXXF4NE5fug4nYYUGlLMGpjTRPg5ILKP7NLdRC8zmfH8FIX-LF3boWjyA/exec';   // 구글 시트 '칸 투어 웹앱 · 만족도·리워드 응답' 수신 주소
 const OUTBOX='khanOutbox';
 const outbox=()=>{try{return JSON.parse(localStorage.getItem(OUTBOX)||'[]')}catch(e){return[]}};
 const setOutbox=a=>{try{localStorage.setItem(OUTBOX,JSON.stringify(a))}catch(e){}};
